@@ -20,6 +20,7 @@ import Billing from "./components/Billing";
 import AdminWhatsApp from "./components/AdminWhatsApp";
 import FinancialReports from "./components/FinancialReports";
 import AIStudioHub from "./components/AIStudioHub";
+import PaymentMethodsSettings from "./components/PaymentMethodsSettings";
 
 // Obfuscation helper functions for LocalStorage data protection ("وە کۆدەکانیش بشارەوە تا کەمتر بتوانن هاکیکەن")
 const safeStringify = (obj: any, indent: number = 2): string => {
@@ -2130,6 +2131,8 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+
+                {isOwner && <PaymentMethodsSettings />}
 
                 {/* Secure Security & API Keys Dashboard Gating Settings */}
                 {isOwner && (
