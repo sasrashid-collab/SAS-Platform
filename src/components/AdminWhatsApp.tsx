@@ -590,9 +590,6 @@ export default function AdminWhatsApp({
   // QR Code Scanner Overlay States
   const [showScanner, setShowScanner] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [lastVerificationTime, setLastVerificationTime] = useState<string | null>(() => {
-    return localStorage.getItem("sas_last_verification_SAS-INV-001");
-  });
   const [scannedId, setScannedId] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scannerFeedback, setScannerFeedback] = useState<string | null>(null);
@@ -837,7 +834,7 @@ export default function AdminWhatsApp({
 
   const handleDecodedText = (text: string) => {
     console.log("Scanned QR Text:", text);
-    const invoiceIdMatch = text.match(/SAS-INV-\d+/i);
+    const invoiceIdMatch = text.match(/(?:SAS-INV-\d+|PAY-[0-9a-f-]+)/i);
     const matchedId = invoiceIdMatch ? invoiceIdMatch[0].toUpperCase() : null;
     
     if (matchedId) {
@@ -848,24 +845,13 @@ export default function AdminWhatsApp({
         setScannedId(matchedId);
         setHighlightedInvoiceId(matchedId);
         
-        const isTargetInv = matchedId === "SAS-INV-001";
-        if (isTargetInv) {
-          playVerificationSound();
-          setShowCelebration(true);
-          const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          setLastVerificationTime(nowStr);
-          localStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
-        }
-
         setTimeout(() => {
           const element = document.getElementById(`invoice-card-${matchedId}`);
-          if (element) {
-            element.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
+          if (element) element.scrollIntoView({ behavior: "smooth", block: "center" });
           setShowScanner(false);
           setShowCelebration(false);
           stopCamera();
-        }, isTargetInv ? 3000 : 1500);
+        }, 1500);
       } else {
         const existsInAll = invoices.find(inv => inv.id.toUpperCase() === matchedId);
         if (existsInAll) {
@@ -888,24 +874,13 @@ export default function AdminWhatsApp({
           setScannedId(directMatch.id);
           setHighlightedInvoiceId(directMatch.id);
           
-          const isTargetInv = directMatch.id.toUpperCase() === "SAS-INV-001";
-          if (isTargetInv) {
-            playVerificationSound();
-            setShowCelebration(true);
-            const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            setLastVerificationTime(nowStr);
-            localStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
-          }
-
           setTimeout(() => {
             const element = document.getElementById(`invoice-card-${directMatch.id}`);
-            if (element) {
-              element.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
+            if (element) element.scrollIntoView({ behavior: "smooth", block: "center" });
             setShowScanner(false);
             setShowCelebration(false);
             stopCamera();
-          }, isTargetInv ? 3000 : 1500);
+          }, 1500);
         } else {
           const statusMsg = lang === "ku" ? `فاتورەی ${directMatch.id} دۆزرایەوە بەڵام باری ئێستای [${directMatch.status}] هەیە.` : (lang === "ar" ? `تم العثور على الفاتورة ${directMatch.id} ولكن حالتها الحالية هي [${directMatch.status}].` : `Invoice ${directMatch.id} found but its current status is [${directMatch.status}].`);
           setScannerFeedback(statusMsg);
@@ -1454,38 +1429,6 @@ export default function AdminWhatsApp({
                           </div>
                         </div>
 
-                        {/* Print History Audit Log */}
-                        {inv.id === "SAS-INV-001" && (
-                          <div className={`mt-2.5 pt-2.5 border-t border-slate-800/80 space-y-1.5 ${textAlignClass}`}>
-                            <div className={`flex items-center justify-between text-[10px] text-slate-400 font-bold ${isRtl ? "flex-row" : "flex-row-reverse"}`}>
-                              <div className="flex items-center gap-1 text-indigo-400">
-                                <History size={11} className="text-indigo-400" />
-                                <span>{wt.printHistoryTitle}</span>
-                              </div>
-                              <span className="text-slate-400 font-mono text-[9px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
-                                {(printHistories[inv.id] || []).length} {wt.printedTimes}
-                              </span>
-                            </div>
-                            
-                            <div className="max-h-[85px] overflow-y-auto space-y-1 pr-1 custom-scrollbar">
-                              {(!printHistories[inv.id] || printHistories[inv.id].length === 0) ? (
-                                <p className="text-[9px] text-slate-500 leading-normal">{wt.noPrintHistory}</p>
-                              ) : (
-                                <div className="space-y-1">
-                                  {printHistories[inv.id].map((time, tIdx) => (
-                                    <div 
-                                      key={tIdx} 
-                                      className={`flex items-center justify-between text-[9px] bg-slate-950/85 hover:bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800/60 font-mono text-slate-300 transition-colors ${isRtl ? "flex-row" : "flex-row-reverse"}`}
-                                    >
-                                      <div className="flex items-center gap-1.5 text-slate-500">
-                                        <span className="w-1 h-1 rounded-full bg-indigo-500/60 animate-pulse" />
-                                        <span>{wt.printJobLabel} {printHistories[inv.id].length - tIdx}</span>
-                                      </div>
-                                      <span className="text-indigo-300/90">{time}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
                             </div>
                           </div>
                         )}
@@ -1830,9 +1773,7 @@ export default function AdminWhatsApp({
 
                   <div className="space-y-2">
                     <h3 className="text-xl font-black text-white">{wt.officialApprovalTitle}</h3>
-                    <p className="text-slate-300 text-xs max-w-xs leading-relaxed">
-                      {wt.officialApprovalDesc1} <span className="font-mono font-bold text-emerald-400 text-sm">SAS-INV-001</span> {wt.officialApprovalDesc2}
-                    </p>
+                    <p className="text-slate-300 text-xs max-w-xs leading-relaxed">{wt.officialApprovalDesc1} {wt.officialApprovalDesc2}</p>
                     <p className="text-slate-400 text-[10px] max-w-xs">
                       {wt.subscriptionActiveSuccess}
                     </p>
