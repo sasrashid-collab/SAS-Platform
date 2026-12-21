@@ -190,10 +190,10 @@ export default function App() {
   const [editGeminiKey, setEditGeminiKey] = useState<string>("");
   const [editGithubToken, setEditGithubToken] = useState<string>("");
   const [editGithubRepo, setEditGithubRepo] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
+    return sasStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
   });
   const [editGithubAutoSync, setEditGithubAutoSync] = useState<boolean>(() => {
-    return localStorage.getItem("sas_secure_github_autosync") === "true";
+    return sasStorage.getItem("sas_secure_github_autosync") === "true";
   });
 
   const [showSettingsPin, setShowSettingsPin] = useState<boolean>(false);
@@ -234,7 +234,7 @@ export default function App() {
     setGithubToken(editGithubToken.trim());
 
     if (editGithubRepo.trim() === "") {
-      localStorage.removeItem("sas_secure_github_repo");
+      sasStorage.removeItem("sas_secure_github_repo");
       setGithubRepo("");
     } else {
       sasStorage.setItem("sas_secure_github_repo", editGithubRepo.trim());
