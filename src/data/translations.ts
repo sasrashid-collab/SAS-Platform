@@ -47,7 +47,7 @@ export interface TranslationDict {
 
 export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
   ku: {
-    appName: "SAS-Platform",
+    appName: "Shadman AI Platform",
     noCodePlatform: "پلاتفۆرمی بێ کۆد",
     projectBudget: "بوودجەی پڕۆژەکان",
     adminWhatsApp: "واتسئاپی بەڕێوەبەر",
@@ -58,9 +58,9 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     billing: "پاکێجەکان",
     reports: "ڕاپۆرتەکان",
     lockPanel: "قفڵکردنی پانێڵ",
-    welcomeToSas: "پلاتفۆرمی نەوەی نوێ (No-Code Generation)",
-    sasSlogan: "بیرۆکەکەت بنووسە، پلاتفۆرم بۆت دروست دەکات!",
-    sasDesc: "SAS-Platform بزوێنەرێکی زیرەکی بێ وێنەیە بۆ دروستکردنی پڕۆژەی دیجیتاڵی بەبێ کۆد. کەمپینی ڕیکلامی هەرزان دروست بکە، تێکەڵ بە تیکتۆک و فەیسبووکی بکە، و ڕاستەوخۆ لە کۆگای فرۆشتنی SAS دا کڕیاران کۆبکەرەوە.",
+    welcomeToSas: "پلاتفۆرمی زیرەکی دەستکردی نەوەی نوێ",
+    sasSlogan: "بیرۆکەکەت بنووسە، بە هاوکاری ژیری دەستکرد بیگۆڕە بۆ بەرهەمی دیجیتاڵی!",
+    sasDesc: "Shadman AI Platform یارمەتیت دەدات بیرۆکەکانت بگۆڕیت بۆ پڕۆژەی دیجیتاڵی؛ وەک ئەپ، ماڵپەڕ و یاری، بە هاوکاری ژیری دەستکرد.",
     createProjectNow: "ئێستا پڕۆژەیەک دروست بکە",
     githubPublisher: "بڵاوکەرەوەی گیتھەب بە یەک کلیک 🚀 (GitHub One-Click Publisher)",
     githubPublisherDesc: "هاوڕێ و گەورەی هێژام، لێرەدا دەتوانیت بە تەواوی هاوشێوەی Bolt.com تەنها بە یەک دوگمە تەواوی فایلەکان و برانچەکانی پڕۆژەکەت ڕەوانەی گیتھەب بکەیت! هیچ هەنگاوێکی ئاڵۆزی ناوێت.",
@@ -93,7 +93,7 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     pendingInvoices: "پسوولە چاوەڕوانکراوەکان"
   },
   ar: {
-    appName: "SAS-Platform",
+    appName: "Shadman AI Platform",
     noCodePlatform: "منصة بدون كود",
     projectBudget: "ميزانية المشاريع",
     adminWhatsApp: "واتساب المدير",
@@ -104,9 +104,9 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     billing: "الاشتراكات والأسعار",
     reports: "التقارير المالية",
     lockPanel: "قفل اللوحة",
-    welcomeToSas: "منصة الجيل الجديد (No-Code Generation)",
-    sasSlogan: "اكتب فكرتك، المنصة ستصنعها لك!",
-    sasDesc: "منصة SAS هي محرك ذكي فريد من نوعه لإنشاء المشاريع الرقمية بدون كود. أنشئ حملات إعلانية رخيصة، واربطها بتيك توك وفيسبوك، واجمع المشترين مباشرة في متجر SAS.",
+    welcomeToSas: "منصة الذكاء الاصطناعي للجيل الجديد",
+    sasSlogan: "اكتب فكرتك وحوّلها إلى منتج رقمي بمساعدة الذكاء الاصطناعي!",
+    sasDesc: "تساعدك Shadman AI Platform على تحويل أفكارك إلى مشاريع رقمية مثل التطبيقات والمواقع والألعاب بمساعدة الذكاء الاصطناعي.",
     createProjectNow: "أنشئ مشروعاً الآن",
     githubPublisher: "ناشر الغيت هاب بنقرة واحدة 🚀 (GitHub One-Click Publisher)",
     githubPublisherDesc: "صديقي العزيز، هنا يمكنك تماماً مثل Bolt.com إرسال جميع ملفات وفروع مشروعك إلى غيت هاب بنقرة زر واحدة! لا يتطلب الأمر خطوات معقدة.",
@@ -139,7 +139,7 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     pendingInvoices: "الفواتير المعلقة"
   },
   en: {
-    appName: "SAS-Platform",
+    appName: "Shadman AI Platform",
     noCodePlatform: "No-Code Platform",
     projectBudget: "Project Budget",
     adminWhatsApp: "Admin WhatsApp",
@@ -150,9 +150,9 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     billing: "Billing & Plans",
     reports: "Financial Reports",
     lockPanel: "Lock Panel",
-    welcomeToSas: "Next-Gen Generation (No-Code)",
-    sasSlogan: "Type your idea, the platform will build it for you!",
-    sasDesc: "SAS-Platform is a unique intelligent engine to create digital projects without code. Create affordable ad campaigns, integrate with TikTok and Facebook, and gather buyers directly in the SAS store.",
+    welcomeToSas: "Next-generation AI product platform",
+    sasSlogan: "Describe your idea and turn it into a digital product with AI.",
+    sasDesc: "Shadman AI Platform helps turn ideas into digital projects such as apps, websites and games with the help of artificial intelligence.",
     createProjectNow: "Create a Project Now",
     githubPublisher: "GitHub One-Click Publisher 🚀",
     githubPublisherDesc: "My esteemed friend, here you can just like Bolt.com deploy all your project files and branches to GitHub with a single button click! No complex steps required.",
