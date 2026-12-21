@@ -245,7 +245,7 @@ export default function App() {
     try {
       const accessToken = await getSupabaseAccessToken();
       if (!accessToken) {
-        triggerNotification("تکایە بە هەژماری SAS بچۆ ژوورەوە پێش هاوکاتکردن.");
+        triggerNotification("تکایە بە هەژماری KurdKod بچۆ ژوورەوە پێش هاوکاتکردن.");
         return;
       }
 
@@ -302,11 +302,11 @@ export default function App() {
     }
 
     setIsSyncingAllFiles(true);
-    triggerNotification(`دەستکرا بە ئامادەکردن و دروستکردنی مانیفێستی داتاکان و ناردنی هەموو فایلەکانی پڕۆژەکە بۆ کۆگای ${githubRepo || "SAS-Platform"}...`);
+    triggerNotification(`دەستکرا بە ئامادەکردن و دروستکردنی مانیفێستی داتاکان و ناردنی هەموو فایلەکانی پڕۆژەکە بۆ کۆگای ${githubRepo || "KurdKod Platform"}...`);
 
     // Iterate through all local storage keys containing project data and create a standardized JSON manifest
     const manifestData: any = {
-      manifestName: "SAS-Platform Project Backup Manifest",
+      manifestName: "KurdKod Platform Project Backup Manifest",
       generatedAt: new Date().toISOString(),
       userEmail: userEmail || "unknown",
       projectKeys: {}
@@ -348,7 +348,7 @@ export default function App() {
 
       const resData = await res.json();
       if (res.ok && resData.success) {
-        triggerNotification(`بۆلت؟ نا، ئێمە زۆر باشترین! مانیفێستی داتاکانی لۆکاڵ بە سەرکەوتوویی دروستکرا و تەواوی پڕۆژەکە ڕەوانەی کۆگای ${githubRepo || "SAS-Platform"} کرا! 🚀`);
+        triggerNotification(`بۆلت؟ نا، ئێمە زۆر باشترین! مانیفێستی داتاکانی لۆکاڵ بە سەرکەوتوویی دروستکرا و تەواوی پڕۆژەکە ڕەوانەی کۆگای ${githubRepo || "KurdKod Platform"} کرا! 🚀`);
         if (resData.repoUrl) {
           sasStorage.setItem("sas_last_pushed_url", resData.repoUrl);
           setLastPushedUrl(resData.repoUrl);
@@ -784,7 +784,7 @@ export default function App() {
             adCopy: data.kurdishAdCopy,
             visualPrompt: data.suggestedVisualPrompt,
             pricingHighlight: data.pricingHighlight || "نرخێکی زۆر نایاب",
-            watermarkText: data.badgeText || "Created on SAS-Platform",
+            watermarkText: data.badgeText || "Created on KurdKod Platform",
             isPublishedToStore: false,
             createdAt: new Date().toLocaleDateString("ku-IQ")
           };
@@ -802,10 +802,10 @@ export default function App() {
             productName: prod.name,
             platform: platform as any,
             headline: `🚀 کەمپینی ڕیکلامی فەرمی بۆ ${prod.name}!`,
-            adCopy: `بەرهەمی داهێنەرانەی ${prod.name} بە کوالیتییەکی بەرز و بێوێنە ئامادەکراوە بە هاوکاری پلاتفۆرمی SAS.\n\n✨ ئێستا بەردەستە لە کۆگای فرۆشتنی SAS بۆ کڕینی ڕاستەوخۆ بە باشترین نرخ!\n\n#SAS_Platform #KurdishNoCode`,
+            adCopy: `بەرهەمی داهێنەرانەی ${prod.name} بە کوالیتییەکی بەرز و بێوێنە ئامادەکراوە بە هاوکاری پلاتفۆرمی KurdKod.\n\n✨ ئێستا بەردەستە لە کۆگای فرۆشتنی KurdKod بۆ کڕینی ڕاستەوخۆ بە باشترین نرخ!\n\n#SAS_Platform #KurdishNoCode`,
             visualPrompt: "Neon high tech glowing corporate branding design.",
             pricingHighlight: "٧,٥٠٠ دینار بۆ هەر ڕیکلامێک",
-            watermarkText: "Created on SAS-Platform",
+            watermarkText: "Created on KurdKod Platform",
             isPublishedToStore: false,
             createdAt: new Date().toLocaleDateString("ku-IQ")
           };
@@ -931,7 +931,7 @@ export default function App() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-                        <h2 className="text-xl font-black text-white">پشکنینی فەرمی پسوولەی SAS</h2>
+                        <h2 className="text-xl font-black text-white">پشکنینی فەرمی پسوولەی KurdKod</h2>
                       </div>
                       <p className="text-[10px] text-slate-400">سیستەمی فەرمی دڵنیایی و باری پارەدان و کاراکردنی پاکێجەکان</p>
                     </div>
@@ -1081,7 +1081,7 @@ export default function App() {
                   {/* Actions (Download / Print) */}
                   <div className="flex items-center justify-between pt-4 border-t border-slate-800/80 gap-3">
                     <p className="text-[9px] text-slate-500 text-right leading-relaxed max-w-sm">
-                      ئەم پەڕەیە پارێزراوە و گواستنەوەی زانیارییەکان بە سیستەمی فەرمی SAS بەڕێوەدەچێت. دەتوانیت ئەم لاپەڕەیە چاپ بکەیت وەک بەڵگە.
+                      ئەم پەڕەیە پارێزراوە و گواستنەوەی زانیارییەکان بە سیستەمی فەرمی KurdKod بەڕێوەدەچێت. دەتوانیت ئەم لاپەڕەیە چاپ بکەیت وەک بەڵگە.
                     </p>
 
                     <button
@@ -1114,7 +1114,7 @@ export default function App() {
                 <Lock size={28} className="animate-pulse" />
                 <div className="absolute -inset-1 rounded-2xl border border-amber-400/30 animate-ping opacity-25 pointer-events-none" />
               </div>
-              <h2 className="text-xl font-black text-white tracking-wide">دەروازەی ئەمنی SAS</h2>
+              <h2 className="text-xl font-black text-white tracking-wide">دەروازەی ئەمنی KurdKod</h2>
               <p className="text-xs text-slate-400 mt-2 max-w-xs leading-relaxed">
                 ئەم داشبۆردە بە تەواوی کۆدکراوە و تەنها بۆ بەکارهێنانی تایبەتی خۆتە. تکایە شفرەی تێپەڕبوون (PIN) بنووسە بۆ چالاککردنی پانێڵەکە.
               </p>
@@ -1216,7 +1216,7 @@ export default function App() {
               </button>
 
               <div className="text-center text-[10px] text-slate-500 font-bold">
-                پارێزراوە بە سیستەمی کۆدکردنی ئەندازیاری SAS
+                پارێزراوە بە سیستەمی کۆدکردنی ئەندازیاری KurdKod
               </div>
             </div>
           </motion.div>
@@ -1246,7 +1246,7 @@ export default function App() {
                   <div className="flex items-center gap-2">
                     <Shield className="text-amber-500" size={20} />
                     <h3 className="text-lg font-black text-white">
-                      {authUser ? (lang === "en" ? "Your SAS Account" : (lang === "ar" ? "حساب SAS الخاص بك" : "هەژماری SAS ـی تۆ")) : (authMode === "signin" ? (lang === "en" ? "Sign in" : (lang === "ar" ? "تسجيل الدخول" : "چوونەژوورەوە")) : (lang === "en" ? "Create account" : (lang === "ar" ? "إنشاء حساب" : "دروستکردنی هەژمار")))}
+                      {authUser ? (lang === "en" ? "Your KurdKod Account" : (lang === "ar" ? "حساب KurdKod الخاص بك" : "هەژماری KurdKod ـی تۆ")) : (authMode === "signin" ? (lang === "en" ? "Sign in" : (lang === "ar" ? "تسجيل الدخول" : "چوونەژوورەوە")) : (lang === "en" ? "Create account" : (lang === "ar" ? "إنشاء حساب" : "دروستکردنی هەژمار")))}
                     </h3>
                   </div>
                   <button
@@ -1290,7 +1290,7 @@ export default function App() {
                   >
                     <p className="text-xs text-slate-400 leading-relaxed">
                       {authMode === "signin"
-                        ? (lang === "en" ? "Sign in with your real SAS account. Owner access is granted only when the verified profile has the owner role." : (lang === "ar" ? "سجّل الدخول بحساب SAS الحقيقي. تُمنح صلاحيات المالك فقط للملف الموثق الذي يحمل دور المالك." : "بە هەژماری ڕاستەقینەی SAS بچۆ ژوورەوە. دەسەڵاتی خاوەن تەنها بە پرۆفایلی پشتڕاستکراو بە ڕۆڵی owner دەدرێت."))
+                        ? (lang === "en" ? "Sign in with your real KurdKod account. Owner access is granted only when the verified profile has the owner role." : (lang === "ar" ? "سجّل الدخول بحساب KurdKod الحقيقي. تُمنح صلاحيات المالك فقط للملف الموثق الذي يحمل دور المالك." : "بە هەژماری ڕاستەقینەی KurdKod بچۆ ژوورەوە. دەسەڵاتی خاوەن تەنها بە پرۆفایلی پشتڕاستکراو بە ڕۆڵی owner دەدرێت."))
                         : (lang === "en" ? "Create an account. The platform assigns the owner role only to the pre-approved owner email; all other accounts receive the standard user role." : (lang === "ar" ? "أنشئ حساباً. تمنح المنصة دور المالك فقط للبريد المعتمد مسبقاً؛ أما الحسابات الأخرى فتحصل على دور المستخدم." : "هەژمارێک دروست بکە. پلاتفۆرم تەنها ئیمەیڵی پێشتر پەسەندکراو دەکاتە خاوەن؛ هەژمارەکانی تر ڕۆڵی بەکارهێنەری ئاسایی وەردەگرن."))}
                     </p>
 
@@ -1382,7 +1382,7 @@ export default function App() {
 
               <h3 className="text-xl md:text-2xl font-black text-white text-center">پاکێجەکەت بە سەرکەوتوویی کارا کرا!</h3>
               <p className="text-slate-400 text-xs md:text-sm mt-3 leading-relaxed text-center">
-                بەڕێوەبەری SAS فاتورەکەی پەسەند کرد! ئێستا تۆ لەسەر پاکێجی <span className="text-amber-400 font-extrabold">{justUpgradedPlanName}</span> چالاکیت. هەموو تایبەتمەندییە نەخشێنراوەکانت بۆ کەرەتان کرایەوە!
+                بەڕێوەبەری KurdKod فاتورەکەی پەسەند کرد! ئێستا تۆ لەسەر پاکێجی <span className="text-amber-400 font-extrabold">{justUpgradedPlanName}</span> چالاکیت. هەموو تایبەتمەندییە نەخشێنراوەکانت بۆ کەرەتان کرایەوە!
               </p>
 
               {/* Ownership return benefit highlight (Requirement 8) */}
@@ -1412,10 +1412,10 @@ export default function App() {
           {/* Logo brand */}
           <div className={`flex items-center gap-3 ${isRtl ? "flex-row" : "flex-row-reverse"}`}>
             <div className="w-10 h-10 bg-gradient-to-tr from-amber-500 to-yellow-400 rounded-xl flex items-center justify-center font-black text-slate-950 text-lg shadow shadow-amber-500/10">
-              SAS
+              KurdKod
             </div>
             <div className={textAlignClass}>
-              <h1 className="text-sm font-black text-white tracking-wide leading-none">SAS-Platform</h1>
+              <h1 className="text-sm font-black text-white tracking-wide leading-none">KurdKod Platform</h1>
               <span className="text-[9px] text-slate-500 font-bold uppercase tracking-widest mt-0.5 block">{t.noCodePlatform}</span>
             </div>
           </div>
@@ -1580,7 +1580,7 @@ export default function App() {
               setIsEmailModalOpen(true);
             }}
             title={authUser ? (lang === "en" ? "Account" : "هەژمار") : (lang === "en" ? "Sign in" : "چوونەژوورەوە")}
-            aria-label={authUser ? "Open account settings" : "Sign in to SAS-Platform"}
+            aria-label={authUser ? "Open account settings" : "Sign in to KurdKod Platform"}
             className={`flex items-center gap-2 bg-slate-900 hover:bg-slate-850 border border-slate-800/60 p-1.5 sm:pl-3.5 rounded-2xl transition cursor-pointer active:scale-95 text-right ${isRtl ? "flex-row" : "flex-row-reverse"}`}
           >
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isOwner ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" : "bg-slate-850 border border-slate-700/60 text-slate-300"}`}>
@@ -1719,7 +1719,7 @@ export default function App() {
                         <Key size={12} className="text-indigo-400" />
                       </label>
                       <p className="text-[10px] text-slate-500 leading-relaxed">
-                        {t.githubTokenDesc} <a href="https://github.com/settings/tokens/new?scopes=repo&description=SAS-Platform-Token" target="_blank" rel="noopener noreferrer" className="text-indigo-400 underline font-bold">{t.clickToCreateToken}</a>
+                        {t.githubTokenDesc} <a href="https://github.com/settings/tokens/new?scopes=repo&description=KurdKod Platform-Token" target="_blank" rel="noopener noreferrer" className="text-indigo-400 underline font-bold">{t.clickToCreateToken}</a>
                       </p>
                       <div className="relative">
                         <input
@@ -1815,7 +1815,7 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 🌐 DEPLOY & SHARE THE SAS PLATFORM ON NETLIFY, VERCEL & GITHUB 🌐 */}
+                {/* 🌐 DEPLOY & SHARE THE KURDKOD PLATFORM ON NETLIFY, VERCEL & GITHUB 🌐 */}
                 <div 
                   className={`bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/20 border border-slate-800/80 p-6 md:p-8 rounded-[32px] space-y-6 relative overflow-hidden shadow-xl ${getFocusClass("share")}`}
                   onClick={getFocusClick("share")}
@@ -1832,10 +1832,10 @@ export default function App() {
                         <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
                           <Share2 size={16} />
                         </div>
-                        <h3 className="text-lg font-black text-white">دامەزراندن و هاوبەشکردنی خودی پلاتفۆرمەکە (SAS Platform Share & Deploy Hub)</h3>
+                        <h3 className="text-lg font-black text-white">دامەزراندن و هاوبەشکردنی خودی پلاتفۆرمەکە (KurdKod Platform Share & Deploy Hub)</h3>
                       </div>
                       <p className="text-xs text-slate-400 leading-relaxed">
-                        ئایا دەتەوێت خودی ئەم سەکۆیە (SAS-Platform) ببەیتە سەر هۆست و سێرڤەری تایبەتی خۆت یان لەگەڵ هاوڕێکانتدا هاوبەشی بکەیت؟ لێرەدا دەتوانیت بە یەک کلیل پڕۆژەکە ببەیتە سەر <span className="text-amber-400 font-bold">Netlify</span> و <span className="text-indigo-400 font-bold">Vercel</span> یان بەستەری ڕاستەوخۆ بنێریت!
+                        ئایا دەتەوێت خودی ئەم سەکۆیە (KurdKod Platform) ببەیتە سەر هۆست و سێرڤەری تایبەتی خۆت یان لەگەڵ هاوڕێکانتدا هاوبەشی بکەیت؟ لێرەدا دەتوانیت بە یەک کلیل پڕۆژەکە ببەیتە سەر <span className="text-amber-400 font-bold">Netlify</span> و <span className="text-indigo-400 font-bold">Vercel</span> یان بەستەری ڕاستەوخۆ بنێریت!
                       </p>
                     </div>
                   </div>
@@ -1901,7 +1901,7 @@ export default function App() {
 
                       {/* Info disclaimer */}
                       <p className="text-[9px] text-slate-500 leading-normal">
-                        ℹ️ ئەگەر کۆگای گیتھەبی تایبەت بە خۆت هێشتا دروست نەکردووە، ئەوا بەستەرەکان بە خۆکاری پشت بە کۆگای سەرەکی و فەرمی <span className="text-indigo-400 font-bold">SAS-Platform</span> دەبەستن بۆ هۆستکردن.
+                        ℹ️ ئەگەر کۆگای گیتھەبی تایبەت بە خۆت هێشتا دروست نەکردووە، ئەوا بەستەرەکان بە خۆکاری پشت بە کۆگای سەرەکی و فەرمی <span className="text-indigo-400 font-bold">KurdKod Platform</span> دەبەستن بۆ هۆستکردن.
                       </p>
                     </div>
 
@@ -2181,7 +2181,7 @@ export default function App() {
                     <div className="space-y-2">
                       <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 font-black text-sm flex items-center justify-center">٤</div>
                       <h4 className="text-xs font-extrabold text-white">دروستکردنی کەمپینی ڕیکلام</h4>
-                      <p className="text-[11px] text-slate-500 leading-normal">دروستکردنی کەمپینی ڕیکلامی تایبەت بۆ بەرهەمەکانت بە نرخی ٧,٥٠٠ دینار لەگەڵ لۆگۆی فەرمی SAS-Platform.</p>
+                      <p className="text-[11px] text-slate-500 leading-normal">دروستکردنی کەمپینی ڕیکلامی تایبەت بۆ بەرهەمەکانت بە نرخی ٧,٥٠٠ دینار لەگەڵ لۆگۆی فەرمی KurdKod Platform.</p>
                     </div>
                   </div>
                 </div>
@@ -2240,7 +2240,7 @@ export default function App() {
                         }`}
                       >
                         <Github size={14} className={isSyncingAllFiles ? "animate-spin" : ""} />
-                        <span>{isSyncingAllFiles ? "ناردنی کۆد دەکرێت..." : "ناردنی هەموو فایلەکان بۆ SAS-Platform"}</span>
+                        <span>{isSyncingAllFiles ? "ناردنی کۆد دەکرێت..." : "ناردنی هەموو فایلەکان بۆ KurdKod Platform"}</span>
                       </button>
                     )}
                   </div>
@@ -2510,7 +2510,7 @@ export default function App() {
 
       {/* Footer credit bar */}
       <footer className="text-center text-slate-600 text-xs mt-12 pt-6 border-t border-slate-900 px-4">
-        <p>© ٢٠٢٦ SAS-Platform. هەموو مافەکان پارێزراون بۆ خاوەنی پلاتفۆرمەکە و خاوەنی بەرهەمە دروستکراوەکان.</p>
+        <p>© ٢٠٢٦ KurdKod Platform. هەموو مافەکان پارێزراون بۆ خاوەنی پلاتفۆرمەکە و خاوەنی بەرهەمە دروستکراوەکان.</p>
         <p className="text-[10px] text-slate-700 mt-1">گەشەپێدراوە بە بەرزترین تەکنەلۆژیا و نەخشەسازی بەبێ کۆد</p>
       </footer>
         </>
