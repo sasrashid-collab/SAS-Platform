@@ -454,7 +454,7 @@ export default function AdminWhatsApp({
   const [openReceiptId, setOpenReceiptId] = useState<string | null>(null);
   const [openQrId, setOpenQrId] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<"pending" | "all">("pending");
-  const [searchText, setSearchText] = useState(() => localStorage.getItem("sas_admin_search_text") || "");
+  const [searchText, setSearchText] = useState(() => sasStorage.getItem("sas_admin_search_text") || "");
 
   // WebSocket real-time states
   const [activeRealtimeAlert, setActiveRealtimeAlert] = useState<{ id: string; userEmail: string; planName: string } | null>(null);
@@ -571,7 +571,7 @@ export default function AdminWhatsApp({
 
   const handleSearchChange = (val: string) => {
     setSearchText(val);
-    localStorage.setItem("sas_admin_search_text", val);
+    sasStorage.setItem("sas_admin_search_text", val);
   };
 
   const pendingInvoices = invoices.filter(inv => inv.status === "pending" && inv.whatsappSent);
@@ -591,7 +591,7 @@ export default function AdminWhatsApp({
   const [showScanner, setShowScanner] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [lastVerificationTime, setLastVerificationTime] = useState<string | null>(() => {
-    return localStorage.getItem("sas_last_verification_SAS-INV-001");
+    return sasStorage.getItem("sas_last_verification_SAS-INV-001");
   });
   const [scannedId, setScannedId] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -704,7 +704,7 @@ startxref
   };
 
   const [printHistories, setPrintHistories] = useState<Record<string, string[]>>(() => {
-    const saved = localStorage.getItem("sas_invoice_print_histories");
+    const saved = sasStorage.getItem("sas_invoice_print_histories");
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -735,7 +735,7 @@ startxref
         ...prev,
         [invoiceId]: [nowStr, ...current]
       };
-      localStorage.setItem("sas_invoice_print_histories", JSON.stringify(updated));
+      sasStorage.setItem("sas_invoice_print_histories", JSON.stringify(updated));
       return updated;
     });
   };
@@ -926,7 +926,7 @@ startxref
           setShowCelebration(true);
           const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
           setLastVerificationTime(nowStr);
-          localStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
+          sasStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
         }
 
         setTimeout(() => {
@@ -966,7 +966,7 @@ startxref
             setShowCelebration(true);
             const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             setLastVerificationTime(nowStr);
-            localStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
+            sasStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
           }
 
           setTimeout(() => {
