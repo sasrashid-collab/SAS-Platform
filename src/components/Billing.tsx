@@ -697,7 +697,7 @@ export default function Billing({
                           referrerPolicy="no-referrer"
                         />
                         <span className="text-[8px] text-slate-400 font-extrabold font-mono tracking-wider">
-                          {activeCreatedInvoice.paymentMethod === "FIB" ? "FIB OFFICIAL" : "FASTPAY VERIFIED"}
+                          {activeCreatedInvoice.paymentMethod}
                         </span>
                       </div>
                     </div>
@@ -808,7 +808,6 @@ export default function Billing({
                     type="button"
                     onClick={() => {
                       setShowPdfInvoice(null);
-                      setJustAttached(false);
                     }}
                     className="p-2 bg-slate-800 hover:bg-rose-500 text-slate-400 hover:text-white rounded-xl transition cursor-pointer"
                   >
@@ -831,9 +830,8 @@ export default function Billing({
                     <div className="space-y-1">
                       <h2 className="text-lg font-black text-slate-900 tracking-tight">SAS Platform — Payment Request</h2>
                       <p className="text-[10px] text-slate-500 leading-normal font-medium">
-                        پلاتفۆرمی فەرمی ساس بۆ بەرهەمهێنانی نەرمەکاڵا و یاری ٣ ڕەهەندی<br />
-                        ناونیشان: عێراق، هەرێمی کوردستان، هەولێر، جادەی گەشەپێدان<br />
-                        پەیوەندی: support@sasplatform.com
+                        داواکاری پارەدان بۆ پلانی هەڵبژێردراو.<br />
+                        ئەم بەڵگەیە پسوولەی بانکی یان پشتڕاستکردنەوەی پارەدان نییە.
                       </p>
                     </div>
                     <div className="text-left space-y-1">
