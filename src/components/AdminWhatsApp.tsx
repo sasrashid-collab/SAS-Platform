@@ -408,24 +408,18 @@ const STATS_TRANSLATIONS = {
 const REALTIME_TRANSLATIONS = {
   ku: {
     liveStatus: "ئاگادارکردنەوەی پسوولە چالاکە",
-    simulatorBtn: "ناردنی فاتورەیەکی نوێی تاقیکاری (WebSocket Push)",
-    incomingTitle: "پەیوەندی ڕاستەوخۆ: فاتورەیەکی نوێ گەیشت! 🔔",
-    incomingDesc: "فاتورەی {id} لە لایەن {user} بۆ {plan}.",
-    simulationNotice: "ئەمە لێکچواندنی ناردنی پسوولەی ڕاستەقینەیە لە ڕێگەی WebSocket."
+    incomingTitle: "ئاگادارکردنەوە: پسوولەیەکی نوێ هات! 🔔",
+    incomingDesc: "پسوولەی {id} لەلایەن {user} بۆ {plan}."
   },
   ar: {
-    liveStatus: "قناة البث المباشر (WebSocket-Live) نشطة",
-    simulatorBtn: "إرسال فاتورة تجريبية جديدة (WebSocket Push)",
-    incomingTitle: "بث مباشر: وصلت فاتورة جديدة الآن! 🔔",
-    incomingDesc: "الفاتورة {id} من {user} لاشتراك {plan}.",
-    simulationNotice: "محاكاة لاستلام الفواتير المباشرة عبر الويب سوكيت."
+    liveStatus: "حالة تنبيهات الفواتير",
+    incomingTitle: "تنبيه: تم استلام فاتورة جديدة! 🔔",
+    incomingDesc: "الفاتورة {id} من {user} لاشتراك {plan}."
   },
   en: {
-    liveStatus: "Live Channel (WebSocket-Live) Active",
-    simulatorBtn: "Simulate Incoming Invoice (WebSocket Push)",
-    incomingTitle: "Live WebSocket: New Invoice Received! 🔔",
-    incomingDesc: "Invoice {id} from {user} for {plan}.",
-    simulationNotice: "Simulating a real-time invoice dispatch via WebSocket."
+    liveStatus: "Invoice alert status",
+    incomingTitle: "New invoice notification 🔔",
+    incomingDesc: "Invoice {id} from {user} for {plan}."
   }
 };
 
@@ -1038,7 +1032,7 @@ startxref
         </div>
       </div>
 
-      {/* Real-time WebSocket Status & Simulator Bar */}
+      {/* Invoice alert status */}
       <div className="bg-slate-950/90 border-b border-slate-800/50 px-4 py-2 shrink-0 flex flex-col gap-2">
         <div className="flex items-center justify-between text-[10px]">
           <div className="flex items-center gap-1.5 text-emerald-400 font-bold">
