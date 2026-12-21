@@ -1479,7 +1479,7 @@ startxref
                         </div>
 
                         {/* Print History Audit Log */}
-                        {inv.id === "SAS-INV-001" && (
+                        {Boolean(printHistories[inv.id]?.length) && (
                           <div className={`mt-2.5 pt-2.5 border-t border-slate-800/80 space-y-1.5 ${textAlignClass}`}>
                             <div className={`flex items-center justify-between text-[10px] text-slate-400 font-bold ${isRtl ? "flex-row" : "flex-row-reverse"}`}>
                               <div className="flex items-center gap-1 text-indigo-400">
@@ -1855,7 +1855,7 @@ startxref
                   <div className="space-y-2">
                     <h3 className="text-xl font-black text-white">{wt.officialApprovalTitle}</h3>
                     <p className="text-slate-300 text-xs max-w-xs leading-relaxed">
-                      {wt.officialApprovalDesc1} <span className="font-mono font-bold text-emerald-400 text-sm">SAS-INV-001</span> {wt.officialApprovalDesc2}
+                      {wt.officialApprovalDesc1} <span className="font-mono font-bold text-emerald-400 text-sm">{scannedId}</span> {wt.officialApprovalDesc2}
                     </p>
                     <p className="text-slate-400 text-[10px] max-w-xs">
                       {wt.subscriptionActiveSuccess}
