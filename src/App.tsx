@@ -1554,7 +1554,7 @@ export default function App() {
             </button>
           )}
 
-          {/* Authenticated Profile */
+          {/* Authenticated Profile */}
           <button
             onClick={() => {
               setNewEmailInput(authUser?.email ?? "");
