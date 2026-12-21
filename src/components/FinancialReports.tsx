@@ -151,7 +151,7 @@ export default function FinancialReports({ invoices, createdProducts, userEmail 
     printWindow.document.write(`
       <html>
         <head>
-          <title>ڕاپۆرتی دارایی گشتی - SAS PLATFORM</title>
+          <title>ڕاپۆرتی دارایی گشتی - KURDKOD PLATFORM</title>
           <style>
             body { font-family: system-ui, -apple-system, sans-serif; direction: rtl; padding: 40px; color: #1e293b; }
             .header { text-align: center; border-bottom: 3px double #cbd5e1; padding-bottom: 20px; margin-bottom: 30px; }
@@ -169,7 +169,7 @@ export default function FinancialReports({ invoices, createdProducts, userEmail 
         </head>
         <body>
           <div class="header">
-            <h1 class="title">ڕاپۆرتی دارایی و باری گشتی پلاتفۆرمی SAS</h1>
+            <h1 class="title">ڕاپۆرتی دارایی و باری گشتی پلاتفۆرمی KurdKod</h1>
             <div class="subtitle">ڕاپۆرتی بەرهەمەهێنراو لە ڕێکەوتی: ${new Date().toLocaleString("ku-IQ")}</div>
           </div>
 
@@ -224,7 +224,7 @@ export default function FinancialReports({ invoices, createdProducts, userEmail 
           </table>
 
           <div class="stamp">
-            <p>سیستەمی ژمێریاری خۆکار - SAS Platform Automation System</p>
+            <p>سیستەمی ژمێریاری خۆکار - KurdKod Platform Automation System</p>
             <p>پەسەندکراوە لەلایەن کۆنسۆلی ئەمنی بەڕێوەبەر</p>
           </div>
 
