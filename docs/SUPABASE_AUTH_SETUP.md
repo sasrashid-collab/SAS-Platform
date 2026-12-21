@@ -6,6 +6,8 @@ Set these variables in the hosting provider's build environment:
 
 - `VITE_SUPABASE_URL`: the SAS-Platform Supabase project URL.
 - `VITE_SUPABASE_PUBLISHABLE_KEY`: the project's Supabase publishable key.
+- `SUPABASE_URL`: the same project URL, configured as a server-only variable.
+- `SUPABASE_PUBLISHABLE_KEY`: the same publishable key, configured as a server-only variable for API token validation.
 
 The publishable key is intended for browser use. Never place a Supabase `service_role` key or `sb_secret_...` key in a `VITE_` variable, frontend source file, or browser storage.
 
@@ -27,7 +29,8 @@ Do not share the account password or verification links in chat.
 
 - This adds the Supabase client and Auth hook and replaces the editable email-switch / fake Owner Mode UI.
 - Product, ad, invoice, plan, and report data are still largely stored in browser localStorage. They are not yet migrated to per-user Supabase records.
-- GitHub sync endpoints still need server-side session verification, owner authorization, repository restrictions, and rate limiting.
+- The GitHub sync endpoints now require a verified Supabase bearer session; the whole-workspace push route additionally checks the server-read profile role is `owner`. The server validates tokens through Supabase Auth and does not trust the browser email.
+- GitHub sync endpoints still need stricter repository/path allowlists and rate limiting.
 - Provider API keys and GitHub tokens are now kept only in the current browser session by the current UI; a server-side owner settings store is still required.
 - The Express backend is not yet deployable as a static Cloudflare Pages site. Do not treat a successful frontend build as proof that all API routes are hosted.
 
