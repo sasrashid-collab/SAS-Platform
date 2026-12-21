@@ -19,7 +19,7 @@ interface ProductCreatorProps {
 const COMFORTING_MESSAGES = {
   ku: [
     "شیکردنەوەی بیرۆکە و لێکدانەوەی پرۆمپتەکەت...",
-    "داڕشتنی پێکهاتەی گشتی بە هاوکاری ژیری دەستکردی SAS...",
+    "داڕشتنی پێکهاتەی گشتی بە هاوکاری ژیری دەستکردی KurdKod...",
     "نووسینی لۆجیک و بەستنەوەی کارلێکەکان بە کارپێکەرەوە...",
     "جوانکاری و بەکارهێنانی نەوەی نوێی Tailwind CSS بۆ ڕوکارەکە...",
     "ئامادەکردنی مۆدێلی یاری یان داتا ستاڕێجی لۆکاڵ...",
@@ -27,7 +27,7 @@ const COMFORTING_MESSAGES = {
   ],
   ar: [
     "تحليل الفكرة وتفسير موجهك الخاص...",
-    "تصميم الهيكل العام بالتعاون مع ذكاء SAS الاصطناعي...",
+    "تصميم الهيكل العام بالتعاون مع ذكاء KurdKod الاصطناعي...",
     "كتابة المنطق البرمجي وربط التفاعلات للمستخدم...",
     "تحسين المظهر الخارجي وتطبيق مكتبة Tailwind CSS الرائعة...",
     "إعداد نموذج اللعبة أو تخزين البيانات محلياً...",
@@ -35,7 +35,7 @@ const COMFORTING_MESSAGES = {
   ],
   en: [
     "Analyzing your idea and interpreting your prompt...",
-    "Structuring the app with SAS artificial intelligence...",
+    "Structuring the app with KurdKod artificial intelligence...",
     "Writing interactive logic and component state bindings...",
     "Beautifying layout using modern Tailwind CSS...",
     "Preparing local database models and simulation state...",
@@ -69,7 +69,7 @@ const CREATOR_TRANSLATIONS = {
   },
   ar: {
     headerTitle: "محرك التطوير بدون كود (AI No-Code Engine)",
-    headerDesc: "اكتب فكرتك بأي لغة (الكردية، العربية، الإنجليزية...)؛ ستقوم منصة SAS خلال ثوانٍ بتخطيط وتصميم وكتابة كامل الكود لبرنامجك، موقعك أو لعبتك بالكامل بدون كتابة سطر برمجيات واحد!",
+    headerDesc: "اكتب فكرتك بأي لغة (الكردية، العربية، الإنجليزية...)؛ ستقوم منصة KurdKod خلال ثوانٍ بتخطيط وتصميم وكتابة كامل الكود لبرنامجك، موقعك أو لعبتك بالكامل بدون كتابة سطر برمجيات واحد!",
     activePlanLabel: "باقتك النشطة حالياً",
     prodBudgetLabel: "ميزانية الإنتاج الرقمي",
     labelType: "١. اختر نوع المنتج الرقمي المطلوب:",
@@ -92,7 +92,7 @@ const CREATOR_TRANSLATIONS = {
   },
   en: {
     headerTitle: "AI No-Code Compiler Engine",
-    headerDesc: "Describe your custom software idea in plain language (Kurdish, Arabic, English...); SAS Platform will structure, design, code, and output a complete working digital product in seconds!",
+    headerDesc: "Describe your custom software idea in plain language (Kurdish, Arabic, English...); KurdKod Platform will structure, design, code, and output a complete working digital product in seconds!",
     activePlanLabel: "Your Active Plan",
     prodBudgetLabel: "Production Budget",
     labelType: "1. Select your target digital product type:",
