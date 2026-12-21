@@ -94,7 +94,7 @@ const WHATSAPP_TRANSLATIONS = {
     subscriptionActiveSuccess: "خزمەتگوزاری بەشداریکردنەکەت بەبێ کێشە کارا کرا",
     sandboxWarningText: "ئەمە ژینگەیەکی تاقیکاری بەستراوە بۆ تاقیکردنەوەی خێرا.",
     helpModalTitle: "ڕێبەری سکانکردن و پرسیارە باوەکان",
-    helpFaqSystemTitle: "سیستەمی سکانەری زیرەکی SAS چییە؟",
+    helpFaqSystemTitle: "سیستەمی سکانەری زیرەکی KurdKod چییە؟",
     helpFaqSystemDesc: "ئەم سیستەمە ڕێگە دەدات بە مۆدەرەیتەر و کارگێڕانی سیستەمەکە کە پسوولەی کڕینی بەکارهێنەران لەڕێی کۆدی QR سەر تەلەفۆنەکانیان پشتڕاست بکەنەوە و خزمەتگوزارییەکانیان دەسبەجێ کارا بکەن.",
     helpCameraStepTitle: "💡 چۆنێتی بەکارهێنانی کامێرا بۆ پشتڕاستکردنەوە:",
     helpStep1Title: "١. پیشاندانی کۆدی QR",
@@ -112,7 +112,7 @@ const WHATSAPP_TRANSLATIONS = {
     helpFaqPhoneScanDesc: "بەڵێ! کامێرای ئاسایی مۆبایلەکەت ئاراستەی کۆدی QR بکە، مۆبایلەکەت پێشنیاری بەستەرێکی تاقیکاریت (Simulated Verification URL) بۆ دەکات کە ڕاستەوخۆ دەتباتە سەر سیستەمی فەرمی پشتڕاستکردنەوەی پسوولەکان.",
     understandCloseBtn: "تێگەیشتم و داخستن",
     printPreviewTitle: "پێشبینی چاپکردنی پسوولە",
-    printInvoiceSystemTitle: "SAS SMART SYSTEM",
+    printInvoiceSystemTitle: "KURDKOD SMART SYSTEM",
     printInvoiceSystemSubtitle: "پلاتفۆرمی زیرەکی گەشەپێدان و ڕیکلام",
     printInvoiceSystemUrl: "https://ai.studio/build",
     printInvoiceDateLabel: "ڕێکەوت:",
@@ -131,7 +131,7 @@ const WHATSAPP_TRANSLATIONS = {
     printInvoiceTableCurrency: "د.ع",
     printInvoiceTotalLabel: "کۆی گشتی:",
     printInvoiceFinalAmountLabel: "بڕی کۆتایی دراو:",
-    printInvoiceSignatureTitle: "مۆر و واژۆی کارگێڕی (SAS Admin)",
+    printInvoiceSignatureTitle: "مۆر و واژۆی کارگێڕی (KurdKod Admin)",
     printInvoiceSignatureElectronic: "پشتڕاستکراوە بە شێوازی ئەلیکترۆنی",
     printInvoiceCloseBtn: "داخستن",
     printInvoicePrintBtn: "چاپکردنی پسوولە",
@@ -203,7 +203,7 @@ const WHATSAPP_TRANSLATIONS = {
     subscriptionActiveSuccess: "تم تفعيل خدمة اشتراكك بنجاح وبدون أي مشاكل",
     sandboxWarningText: "هذه بيئة اختبارية مغلقة للتجربة السريعة.",
     helpModalTitle: "دليل الكاميرا والأسئلة الشائعة",
-    helpFaqSystemTitle: "ما هو نظام قارئ الفواتير الذكي لـ SAS؟",
+    helpFaqSystemTitle: "ما هو نظام قارئ الفواتير الذكي لـ KurdKod؟",
     helpFaqSystemDesc: "يسمح هذا النظام للمشرفين والمسؤولين بالتحقق من فواتير المشتركين عبر مسح رموز QR مباشرة من هواتفهم لتفعيل خدماتهم فوراً.",
     helpCameraStepTitle: "💡 كيفية استخدام الكاميرا للتحقق:",
     helpStep1Title: "١. عرض رمز الـ QR",
@@ -221,7 +221,7 @@ const WHATSAPP_TRANSLATIONS = {
     helpFaqPhoneScanDesc: "نعم! وجه كاميرا هاتفك العادية نحو رمز الـ QR، وسيقترح هاتفك رابطاً تجريبياً (Simulated Verification URL) يأخذك مباشرة إلى النظام الرسمي للتحقق من الفواتير.",
     understandCloseBtn: "فهمت وإغلاق",
     printPreviewTitle: "معاينة طباعة الفاتورة",
-    printInvoiceSystemTitle: "SAS SMART SYSTEM",
+    printInvoiceSystemTitle: "KURDKOD SMART SYSTEM",
     printInvoiceSystemSubtitle: "المنصة الذكية للتطوير والإعلان",
     printInvoiceSystemUrl: "https://ai.studio/build",
     printInvoiceDateLabel: "التاريخ:",
@@ -240,7 +240,7 @@ const WHATSAPP_TRANSLATIONS = {
     printInvoiceTableCurrency: "د.ع",
     printInvoiceTotalLabel: "الإجمالي:",
     printInvoiceFinalAmountLabel: "المبلغ الإجمالي المدفوع:",
-    printInvoiceSignatureTitle: "ختم وتوقيع الإدارة (SAS Admin)",
+    printInvoiceSignatureTitle: "ختم وتوقيع الإدارة (KurdKod Admin)",
     printInvoiceSignatureElectronic: "تم التحقق والتوقيع إلكترونياً",
     printInvoiceCloseBtn: "إغلاق",
     printInvoicePrintBtn: "طباعة الفاتورة",
@@ -312,7 +312,7 @@ const WHATSAPP_TRANSLATIONS = {
     subscriptionActiveSuccess: "Your premium subscription service has been fully activated",
     sandboxWarningText: "This is a sandboxed mockup environment for quick testing.",
     helpModalTitle: "Scanner Guide & FAQs",
-    helpFaqSystemTitle: "What is SAS Smart Receipt Scanner?",
+    helpFaqSystemTitle: "What is KurdKod Smart Receipt Scanner?",
     helpFaqSystemDesc: "This system allows administrators to scan client invoice QR codes from their phone cameras to instantly approve transactions and activate subscriptions.",
     helpCameraStepTitle: "💡 How to use the camera for verification:",
     helpStep1Title: "1. Display the QR Code",
@@ -330,7 +330,7 @@ const WHATSAPP_TRANSLATIONS = {
     helpFaqPhoneScanDesc: "Yes! Scan the code with your normal phone camera, and it will offer a simulated verification URL linking straight to our verification system.",
     understandCloseBtn: "Got it & Close",
     printPreviewTitle: "Receipt Print Preview",
-    printInvoiceSystemTitle: "SAS SMART SYSTEM",
+    printInvoiceSystemTitle: "KURDKOD SMART SYSTEM",
     printInvoiceSystemSubtitle: "Smart Development & Advertising Platform",
     printInvoiceSystemUrl: "https://ai.studio/build",
     printInvoiceDateLabel: "Date:",
@@ -349,7 +349,7 @@ const WHATSAPP_TRANSLATIONS = {
     printInvoiceTableCurrency: "IQD",
     printInvoiceTotalLabel: "Subtotal:",
     printInvoiceFinalAmountLabel: "Final Paid Amount:",
-    printInvoiceSignatureTitle: "SAS Admin Stamp & Signature",
+    printInvoiceSignatureTitle: "KurdKod Admin Stamp & Signature",
     printInvoiceSignatureElectronic: "Digitally Authorized & Verified",
     printInvoiceCloseBtn: "Close",
     printInvoicePrintBtn: "Print Receipt",
@@ -585,7 +585,7 @@ export default function AdminWhatsApp({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `SAS-Audit-Log-${inv.id}.csv`;
+    link.download = `KurdKod-Audit-Log-${inv.id}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -610,7 +610,7 @@ stream
 BT
 /F1 18 Tf
 50 800 Td
-(SAS PLATFORM OFFICIAL TRANSACTION AUDIT RECEIPT) Tj
+(KURDKOD PLATFORM OFFICIAL TRANSACTION AUDIT RECEIPT) Tj
 /F1 12 Tf
 0 -30 Td
 (Invoice ID: ${inv.id}) Tj
@@ -627,11 +627,11 @@ BT
 0 -20 Td
 (Verification ID: ${inv.transactionId || ""}) Tj
 0 -40 Td
-(STAMP: SAS PLATFORM - CO. - ERBIL HEADQUARTERS) Tj
+(STAMP: KURDKOD PLATFORM - CO. - ERBIL HEADQUARTERS) Tj
 0 -20 Td
 (STATUS: VERIFIED & COMPLETED AUDIT) Tj
 0 -30 Td
-(Thank you for choosing SAS No-Code Platform!) Tj
+(Thank you for choosing KurdKod No-Code Platform!) Tj
 ET
 endstream
 endobj
@@ -652,7 +652,7 @@ startxref
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `SAS-Audit-Receipt-${inv.id}.pdf`;
+    link.download = `KurdKod-Audit-Receipt-${inv.id}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -940,7 +940,7 @@ startxref
         <div className="flex items-center gap-2.5">
           <div className="relative">
             <div className="w-9 h-9 bg-slate-950/20 rounded-full flex items-center justify-center font-black text-xs">
-              SAS
+              KurdKod
             </div>
             <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-emerald-600" />
           </div>
@@ -1127,19 +1127,19 @@ startxref
                 if (lang === "ar") {
                   userMessageHTML = (
                     <span>
-                      مرحباً سيد SAS! لقد أرسلت الأموال عبر <span className="text-white font-bold">{inv.paymentMethod}</span> لشراء <span className="text-emerald-400 font-bold">{inv.planName}</span>. هذا هو إيصال الفاتورة الخاص بي، يرجى تفعيله لي، شكراً.
+                      مرحباً سيد KurdKod! لقد أرسلت الأموال عبر <span className="text-white font-bold">{inv.paymentMethod}</span> لشراء <span className="text-emerald-400 font-bold">{inv.planName}</span>. هذا هو إيصال الفاتورة الخاص بي، يرجى تفعيله لي، شكراً.
                     </span>
                   );
                 } else if (lang === "en") {
                   userMessageHTML = (
                     <span>
-                      Hello Dear SAS! I have sent the payment via <span className="text-white font-bold">{inv.paymentMethod}</span> to purchase <span className="text-emerald-400 font-bold">{inv.planName}</span>. Here is my invoice receipt proof, please activate it for me, thanks.
+                      Hello Dear KurdKod! I have sent the payment via <span className="text-white font-bold">{inv.paymentMethod}</span> to purchase <span className="text-emerald-400 font-bold">{inv.planName}</span>. Here is my invoice receipt proof, please activate it for me, thanks.
                     </span>
                   );
                 } else {
                   userMessageHTML = (
                     <span>
-                      سڵاو بەڕێز SAS! من پارەم نارد لە ڕێگەی <span className="text-white font-bold">{inv.paymentMethod}</span> بۆ کڕینی <span className="text-emerald-400 font-bold">{inv.planName}</span>. ئەمەش وێنەی فاتورەکەمە، تکایە بۆم کارا بکە سپاس.
+                      سڵاو بەڕێز KurdKod! من پارەم نارد لە ڕێگەی <span className="text-white font-bold">{inv.paymentMethod}</span> بۆ کڕینی <span className="text-emerald-400 font-bold">{inv.planName}</span>. ئەمەش وێنەی فاتورەکەمە، تکایە بۆم کارا بکە سپاس.
                     </span>
                   );
                 }
