@@ -155,22 +155,7 @@ export default function App() {
         initialInvoices = decoded;
       }
     }
-    // Ensure SAS-INV-001 is always pre-seeded so the user can test the QR scanner and visual/sound complete features
-    if (!initialInvoices.some(inv => inv.id === "SAS-INV-001")) {
-      initialInvoices.unshift({
-        id: "SAS-INV-001",
-        planId: "plan_a",
-        planName: "بەشداریکردنی پاکێجی ئاسایی (Plan A)",
-        amount: 30000,
-        paymentMethod: "FIB",
-        status: "pending",
-        invoiceDate: new Date().toLocaleDateString("ku-IQ"),
-        transactionId: "TXN-777123",
-        userEmail: "sas.rashid@gmail.com",
-        whatsappSent: true,
-        receiptScreenshot: "/screenshots/receipt_simulate_fib.png"
-      });
-    }
+    // Never seed fabricated invoices or transaction identifiers into the real billing list.
     return initialInvoices;
   });
 
