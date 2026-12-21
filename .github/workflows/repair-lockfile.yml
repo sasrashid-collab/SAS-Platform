@@ -3,7 +3,8 @@ name: Repair and verify SAS.Platform dependencies
 on:
   push:
     branches:
-      - fix/build-config-audit-2026-12-16
+      - "fix/**"
+      - "feat/**"
     paths-ignore:
       - package-lock.json
   workflow_dispatch:
@@ -16,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Check out repair branch
+      - name: Check out the triggering branch
         uses: actions/checkout@v4
         with:
-          ref: fix/build-config-audit-2026-12-16
+          ref: ${{ github.ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Node.js
@@ -37,8 +38,8 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
-            git commit -m "Fix npm lockfile to match package.json"
-            git push origin HEAD:fix/build-config-audit-2026-12-16
+            git commit -m "Sync npm lockfile with package.json"
+            git push origin HEAD
           else
             echo "package-lock.json is already synchronized."
           fi
