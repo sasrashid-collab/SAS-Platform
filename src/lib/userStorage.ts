@@ -1,6 +1,5 @@
 const LEGACY_GLOBAL_KEYS = new Set([
   "sas_lang",
-  "sas_agreed",
   "sas_active_scope",
   "sas_user_email",
   "sas_secure_master_pin",
