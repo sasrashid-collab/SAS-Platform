@@ -56,7 +56,7 @@ export default function Marketplace({
       <div className="bg-slate-900/60 p-6 rounded-3xl border border-slate-800">
         <h2 className="text-xl md:text-2xl font-black text-white flex items-center gap-2.5">
           <ShoppingBag className="text-amber-500" size={24} />
-          <span>کۆگای فەرمی فرۆشتنی بەرهەمەکان (SAS Store)</span>
+          <span>کۆگای فەرمی فرۆشتنی بەرهەمەکان (KurdKod Store)</span>
         </h2>
         <p className="text-slate-400 text-xs md:text-sm mt-1 max-w-3xl leading-relaxed">
           سەکۆیەکی بازرگانی پێشکەوتوو بۆ کڕین و فرۆشتنی ئەپلیکەیشن، یاری ٣ ڕەهەندی، ماڵپەڕ و کەمپینە ڕیکلامییەکان کە لە لایەن بەشداربووانەوە بە ژیری دەستکرد لە پلاتفۆرمی ساس دروستکراون. هەموو پارەدانێک تەنها لە ڕێگەی FIB و FastPay ئەنجام دەدرێت.
