@@ -821,11 +821,6 @@ export default function Billing({
               <div className="p-5 md:p-8 overflow-y-auto flex-1 custom-scrollbar bg-slate-950/40">
                 
                 <div className="bg-white text-slate-950 p-6 md:p-8 rounded-2xl shadow-xl max-w-xl mx-auto border border-slate-200 text-right space-y-6 relative overflow-hidden font-sans">
-                  {/* Watermark Logo */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03] select-none">
-                    <div className="text-[120px] font-black rotate-12 uppercase tracking-widest text-slate-950">SAS</div>
-                  </div>
-
                   {/* Header info */}
                   <div className="flex justify-between items-start border-b border-slate-200 pb-5">
                     <div className="space-y-1">
@@ -900,7 +895,7 @@ export default function Billing({
 
                   {/* Payment request status */}
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-150 flex items-center justify-between text-[10px]">
-                    <div className="font-mono text-slate-400">Barcode Verification: {showPdfInvoice.id}</div>
+                    <div className="font-mono text-slate-400">Payment Request ID: {showPdfInvoice.id}</div>
                     <div className="font-bold text-amber-600 flex items-center gap-1">
                       <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                       <span>پسوولەی ڕاستەقینە هێشتا پشتڕاست نەکراوەتەوە</span>
@@ -916,7 +911,6 @@ export default function Billing({
                   type="button"
                   onClick={() => {
                     setShowPdfInvoice(null);
-                    setJustAttached(false);
                   }}
                   className="bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer active:scale-95"
                 >
