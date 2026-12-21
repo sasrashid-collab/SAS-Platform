@@ -533,43 +533,6 @@ export default function AdminWhatsApp({
     }
   }, [invoices, isWebSocketActive]);
 
-  const handleSimulateWebSocketPush = () => {
-    if (!onSendInvoiceToWhatsApp) return;
-    const randomNum = Math.floor(Math.random() * 9000) + 1000;
-    const mockInvId = `SAS-INV-${randomNum}`;
-    const plans = [
-      { id: "plan_a", name: "بەشداریکردنی پاکێجی ئاسایی (Plan A)", amount: 30000 },
-      { id: "plan_b", name: "بەشداریکردنی پاکێجی پێشکەوتوو (Plan B)", amount: 65000 },
-      { id: "plan_c", name: "بەشداریکردنی بازرگانی گشتی (Plan C)", amount: 120000 }
-    ];
-    const emails = [
-      "hakar.rebin@gmail.com",
-      "choman.dev@yahoo.com",
-      "sara.kurdi@outlook.com",
-      "dana.slemani@gmail.com"
-    ];
-    const methods: ("FIB" | "FastPay")[] = ["FIB", "FastPay"];
-    const plan = plans[Math.floor(Math.random() * plans.length)];
-    const user = emails[Math.floor(Math.random() * emails.length)];
-    const method = methods[Math.floor(Math.random() * methods.length)];
-
-    const simulatedInvoice: Invoice = {
-      id: mockInvId,
-      planId: plan.id,
-      planName: plan.name,
-      amount: plan.amount,
-      paymentMethod: method,
-      status: "pending",
-      invoiceDate: new Date().toLocaleDateString("ku-IQ"),
-      transactionId: `TXN-${Math.floor(Math.random() * 899999) + 100000}`,
-      userEmail: user,
-      whatsappSent: true,
-      receiptScreenshot: "/screenshots/receipt_simulate_fib.png"
-    };
-
-    onSendInvoiceToWhatsApp(simulatedInvoice);
-  };
-
   const handleSearchChange = (val: string) => {
     setSearchText(val);
     sasStorage.setItem("sas_admin_search_text", val);
@@ -591,9 +554,7 @@ export default function AdminWhatsApp({
   // QR Code Scanner Overlay States
   const [showScanner, setShowScanner] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [lastVerificationTime, setLastVerificationTime] = useState<string | null>(() => {
-    return sasStorage.getItem("sas_last_verification_SAS-INV-001");
-  });
+  const [lastVerificationTime, setLastVerificationTime] = useState<string | null>(null);
   const [scannedId, setScannedId] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scannerFeedback, setScannerFeedback] = useState<string | null>(null);
@@ -711,13 +672,7 @@ startxref
         return JSON.parse(saved);
       } catch (e) {}
     }
-    // Static localized mock history for illustration
-    return {
-      "SAS-INV-001": [
-        "٢٠٢٦/٠٧/٠٢، ١٥:٢٢:١٠",
-        "٢٠٢٦/٠٧/٠٢، ١٨:٤٥:٠٥"
-      ]
-    };
+    return {};
   });
 
   const registerPrintEvent = (invoiceId: string) => {
@@ -921,14 +876,11 @@ startxref
         setScannedId(matchedId);
         setHighlightedInvoiceId(matchedId);
         
-        const isTargetInv = matchedId === "SAS-INV-001";
-        if (isTargetInv) {
-          playVerificationSound();
-          setShowCelebration(true);
-          const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          setLastVerificationTime(nowStr);
-          sasStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
-        }
+        playVerificationSound();
+        setShowCelebration(true);
+        const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        setLastVerificationTime(nowStr);
+        sasStorage.setItem(`sas_last_verification_${matchedId}`, nowStr);
 
         setTimeout(() => {
           const element = document.getElementById(`invoice-card-${matchedId}`);
@@ -938,7 +890,7 @@ startxref
           setShowScanner(false);
           setShowCelebration(false);
           stopCamera();
-        }, isTargetInv ? 3000 : 1500);
+        }, 3000);
       } else {
         const existsInAll = invoices.find(inv => inv.id.toUpperCase() === matchedId);
         if (existsInAll) {
@@ -961,14 +913,11 @@ startxref
           setScannedId(directMatch.id);
           setHighlightedInvoiceId(directMatch.id);
           
-          const isTargetInv = directMatch.id.toUpperCase() === "SAS-INV-001";
-          if (isTargetInv) {
-            playVerificationSound();
-            setShowCelebration(true);
-            const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            setLastVerificationTime(nowStr);
-            sasStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
-          }
+          playVerificationSound();
+          setShowCelebration(true);
+          const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          setLastVerificationTime(nowStr);
+          sasStorage.setItem(`sas_last_verification_${directMatch.id.toUpperCase()}`, nowStr);
 
           setTimeout(() => {
             const element = document.getElementById(`invoice-card-${directMatch.id}`);
@@ -978,7 +927,7 @@ startxref
             setShowScanner(false);
             setShowCelebration(false);
             stopCamera();
-          }, isTargetInv ? 3000 : 1500);
+          }, 3000);
         } else {
           const statusMsg = lang === "ku" ? `فاتورەی ${directMatch.id} دۆزرایەوە بەڵام باری ئێستای [${directMatch.status}] هەیە.` : (lang === "ar" ? `تم العثور على الفاتورة ${directMatch.id} ولكن حالتها الحالية هي [${directMatch.status}].` : `Invoice ${directMatch.id} found but its current status is [${directMatch.status}].`);
           setScannerFeedback(statusMsg);
@@ -1107,18 +1056,9 @@ startxref
           </button>
         </div>
         
-        {onSendInvoiceToWhatsApp && (
-          <button
-            onClick={handleSimulateWebSocketPush}
-            className="w-full bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 hover:from-emerald-500/20 hover:via-teal-500/20 hover:to-indigo-500/20 border border-emerald-500/30 text-emerald-300 text-[9px] font-black py-1.5 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Cpu size={12} className="animate-spin text-emerald-400" style={{ animationDuration: '3s' }} />
-            <span>{rt.simulatorBtn}</span>
-          </button>
-        )}
       </div>
 
-      {/* Simulated Chat Feed */}
+      {/* Invoice notifications */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.05),transparent_50%),#090d16] custom-scrollbar min-h-[300px] relative">
         <AnimatePresence>
           {activeRealtimeAlert && (
