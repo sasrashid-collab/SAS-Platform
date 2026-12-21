@@ -139,7 +139,8 @@ export default function App() {
     if (saved) {
       const decoded = decodeSecureData(saved);
       if (decoded && Array.isArray(decoded)) {
-        initialInvoices = decoded;
+        // Discard the legacy fabricated demo invoice from older local browser storage.
+        initialInvoices = decoded.filter((invoice: Invoice) => invoice.id !== "SAS-INV-001");
       }
     }
     // Only load invoices actually saved by the user; never seed fabricated payment records.
