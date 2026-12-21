@@ -301,6 +301,7 @@ export default function App() {
   };
 
   const triggerAutoSyncIfEnabled = (latestProducts?: DigitalProduct[], latestAds?: GeneratedAd[], latestActivePlan?: ActivePlan) => {
+    if (!storageScopeReady) return;
     const hasGitHubConfig = Boolean(githubToken && githubRepo);
     if (githubAutoSync && hasGitHubConfig) {
       syncToGitHub(latestProducts, latestAds, latestActivePlan);
