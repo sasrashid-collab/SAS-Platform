@@ -25,7 +25,6 @@ export default function Billing({
   const [activeCreatedInvoice, setActiveCreatedInvoice] = useState<Invoice | null>(null);
   const [selectedQrInvoice, setSelectedQrInvoice] = useState<Invoice | null>(null);
   const [showPdfInvoice, setShowPdfInvoice] = useState<Invoice | null>(null);
-  const [justAttached, setJustAttached] = useState(false);
   
   // Receipt file upload states
   const [uploadedReceipt, setUploadedReceipt] = useState<string | null>(null);
@@ -810,7 +809,6 @@ export default function Billing({
                     type="button"
                     onClick={() => {
                       setShowPdfInvoice(null);
-                      setJustAttached(false);
                     }}
                     className="p-2 bg-slate-800 hover:bg-rose-500 text-slate-400 hover:text-white rounded-xl transition cursor-pointer"
                   >
@@ -828,13 +826,6 @@ export default function Billing({
                     <div className="text-[120px] font-black rotate-12 uppercase tracking-widest text-slate-950">SAS</div>
                   </div>
 
-                  {/* Official Stamp */}
-                  <div className="absolute bottom-8 left-8 border-4 border-emerald-600/60 border-double text-emerald-600/70 rounded-full w-24 h-24 flex flex-col items-center justify-center rotate-[-12deg] font-sans font-black tracking-tighter select-none pointer-events-none scale-90">
-                    <span className="text-[9px]">SAS PLATFORM</span>
-                    <span className="text-[11px] border-y border-emerald-600/50 my-0.5 px-1">BILLING</span>
-                    <span className="text-[8px]">OFFICIAL</span>
-                  </div>
-
                   {/* Header info */}
                   <div className="flex justify-between items-start border-b border-slate-200 pb-5">
                     <div className="space-y-1">
@@ -845,7 +836,7 @@ export default function Billing({
                     </div>
                     <div className="text-left space-y-1">
                       <span className="bg-slate-100 text-slate-800 text-[9px] font-black px-3 py-1 rounded-full border border-slate-200 tracking-wider">
-                        RECEIPT / پسوولە
+                        PAYMENT REQUEST / داواکاری پارەدان
                       </span>
                       <p className="text-[10px] text-slate-400 font-mono pt-1">Payment Request ID: {showPdfInvoice.id}</p>
                     </div>
@@ -863,11 +854,11 @@ export default function Billing({
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">شێوازی پارەدان (Payment):</span>
-                      <span className="font-black text-amber-600">{showPdfInvoice.paymentMethod} Proxy Gateway</span>
+                      <span className="font-black text-amber-600">{showPdfInvoice.paymentMethod} (manual review; provider integration not configured)</span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">کۆدی کارلێک (Transaction ID):</span>
-                      <span className="font-mono text-slate-500 font-bold block truncate">{showPdfInvoice.transactionId}</span>
+                      <span className="font-mono text-slate-500 font-bold block truncate">{showPdfInvoice.transactionId || "No provider transaction reference yet"}</span>
                     </div>
                   </div>
 
@@ -907,26 +898,7 @@ export default function Billing({
                     </div>
                   </div>
 
-                  {/* Signature Section */}
-                  <div className="pt-6 border-t border-slate-100 flex justify-between items-end">
-                    <div className="space-y-1 max-w-[280px]">
-                      <span className="text-[9px] font-black text-slate-400 uppercase block">ڕێنمایی فەرمی:</span>
-                      <p className="text-[8.5px] text-slate-500 leading-relaxed font-medium">
-                        ئەم داواکارییە بەڵگەی پارەدان نییە. تەنها وێنەی پسوولەی ڕاستەقینەی دەرچوو لە لایەن دابینکەری پارەدان بار بکە.
-                      </p>
-                    </div>
-                    <div className="text-left font-sans pr-2">
-                      <span className="text-[10px] text-slate-400 block font-bold">واژووی دەسەڵاتدار</span>
-                      <div className="h-10 w-28 flex items-center justify-center opacity-80 select-none">
-                        <svg className="w-full h-full stroke-blue-600" viewBox="0 0 100 40" fill="none">
-                          <path d="M10,30 Q30,10 50,25 T90,20" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                      </div>
-                      <span className="text-[9px] text-slate-500 font-bold block">مودیری بەشی دارایی (Billing)</span>
-                    </div>
-                  </div>
-
-                  {/* Scannable Barcode representation & status bar */}
+                  {/* Payment request status */}
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-150 flex items-center justify-between text-[10px]">
                     <div className="font-mono text-slate-400">Barcode Verification: {showPdfInvoice.id}</div>
                     <div className="font-bold text-amber-600 flex items-center gap-1">
