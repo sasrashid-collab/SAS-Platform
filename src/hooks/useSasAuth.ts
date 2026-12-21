@@ -25,18 +25,23 @@ export function useSasAuth() {
   const fetchProfileRole = useCallback(async (userId: string): Promise<SasProfileRole> => {
     if (!supabase) return "user";
 
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", userId)
-      .maybeSingle();
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", userId)
+        .maybeSingle();
 
-    if (error) {
-      console.error("Unable to load SAS profile role:", error.message);
+      if (error) {
+        console.error("Unable to load SAS profile role:", error.message);
+        return "user";
+      }
+
+      return normalizeRole(data?.role);
+    } catch (error) {
+      console.error("Unable to load SAS profile role:", error);
       return "user";
     }
-
-    return normalizeRole(data?.role);
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -49,23 +54,31 @@ export function useSasAuth() {
     }
 
     setLoading(true);
-    const { data, error } = await supabase.auth.getUser();
+    try {
+      const { data, error } = await supabase.auth.getUser();
 
-    if (requestEpoch !== authEpoch.current) return;
+      if (requestEpoch !== authEpoch.current) return;
 
-    if (error || !data.user) {
+      if (error || !data.user) {
+        setUser(null);
+        setRole("user");
+        setLoading(false);
+        return;
+      }
+
+      setUser(data.user);
+      const nextRole = await fetchProfileRole(data.user.id);
+      if (requestEpoch !== authEpoch.current) return;
+
+      setRole(nextRole);
+      setLoading(false);
+    } catch (error) {
+      if (requestEpoch !== authEpoch.current) return;
+      console.error("Unable to refresh SAS authentication:", error);
       setUser(null);
       setRole("user");
       setLoading(false);
-      return;
     }
-
-    setUser(data.user);
-    const nextRole = await fetchProfileRole(data.user.id);
-    if (requestEpoch !== authEpoch.current) return;
-
-    setRole(nextRole);
-    setLoading(false);
   }, [fetchProfileRole]);
 
   useEffect(() => {
@@ -112,11 +125,15 @@ export function useSasAuth() {
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { error: "Supabase is not configured." };
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
-    return { error: error?.message ?? null };
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      return { error: error?.message ?? null };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "Unable to sign in." };
+    }
   }, []);
 
   const signUp = useCallback(async (
@@ -128,25 +145,36 @@ export function useSasAuth() {
       return { error: "Supabase is not configured.", needsEmailConfirmation: false };
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim().toLowerCase(),
-      password,
-      options: {
-        data: { preferred_language: preferredLanguage },
-      },
-    });
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim().toLowerCase(),
+        password,
+        options: {
+          data: { preferred_language: preferredLanguage },
+        },
+      });
 
-    return {
-      error: error?.message ?? null,
-      needsEmailConfirmation: !error && !data.session,
-    };
+      return {
+        error: error?.message ?? null,
+        needsEmailConfirmation: !error && !data.session,
+      };
+    } catch (error) {
+      return {
+        error: error instanceof Error ? error.message : "Unable to create the account.",
+        needsEmailConfirmation: false,
+      };
+    }
   }, []);
 
   const signOut = useCallback(async (): Promise<AuthResult> => {
     if (!supabase) return { error: "Supabase is not configured." };
 
-    const { error } = await supabase.auth.signOut();
-    return { error: error?.message ?? null };
+    try {
+      const { error } = await supabase.auth.signOut();
+      return { error: error?.message ?? null };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "Unable to sign out." };
+    }
   }, []);
 
   return {
