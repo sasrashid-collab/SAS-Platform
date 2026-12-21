@@ -1080,9 +1080,6 @@ startxref
                   .replace("{user}", activeRealtimeAlert.userEmail)
                   .replace("{plan}", activeRealtimeAlert.planName)}
               </p>
-              <div className="text-[8px] text-slate-500 mt-1 italic">
-                {rt.simulationNotice}
-              </div>
             </motion.div>
           )}
         </AnimatePresence>
