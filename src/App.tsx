@@ -20,6 +20,9 @@ import Billing from "./components/Billing";
 import AdminWhatsApp from "./components/AdminWhatsApp";
 import FinancialReports from "./components/FinancialReports";
 import AIStudioHub from "./components/AIStudioHub";
+import { useSasAuth } from "./hooks/useSasAuth";
+import { getSupabaseAccessToken } from "./lib/supabase";
+import { sasStorage, setSasStorageScope } from "./lib/userStorage";
 
 // Obfuscation helper functions for LocalStorage data protection ("وە کۆدەکانیش بشارەوە تا کەمتر بتوانن هاکیکەن")
 const safeStringify = (obj: any, indent: number = 2): string => {
@@ -76,18 +79,28 @@ const decodeSecureData = (encoded: string | null): any => {
 };
 
 export default function App() {
-  const [userEmail, setUserEmail] = useState<string>(() => {
-    return localStorage.getItem("sas_user_email") || "sas.rashid@gmail.com";
-  });
-  const isOwner = userEmail.toLowerCase() === "sas.rashid@gmail.com";
+  const {
+    user: authUser,
+    role: authRole,
+    isOwner,
+    configured: authConfigured,
+    loading: authLoading,
+    signIn,
+    signUp,
+    signOut,
+    refreshUser,
+  } = useSasAuth();
+  const userEmail = authUser?.email ?? "guest";
+  const [storageScopeId, setStorageScopeId] = useState<string | null>(null);
+  const storageScopeReady = !authLoading && storageScopeId === (authUser?.id ?? "guest");
 
   // --- Core Persistent States ---
   const [hasAgreedTerms, setHasAgreedTerms] = useState<boolean>(() => {
-    return localStorage.getItem("sas_agreed") === "true";
+    return sasStorage.getItem("sas_agreed") === "true";
   });
 
   const [activePlan, setActivePlan] = useState<ActivePlan>(() => {
-    const saved = localStorage.getItem("sas_active_plan");
+    const saved = sasStorage.getItem("sas_active_plan");
     if (saved) {
       const decoded = decodeSecureData(saved);
       if (decoded) return decoded;
@@ -116,7 +129,7 @@ export default function App() {
   const textAlignClass = isRtl ? "text-right" : "text-left";
 
   const [createdProducts, setCreatedProducts] = useState<DigitalProduct[]>(() => {
-    const saved = localStorage.getItem("sas_products");
+    const saved = sasStorage.getItem("sas_products");
     if (saved) {
       const decoded = decodeSecureData(saved);
       if (decoded) return decoded;
@@ -125,7 +138,7 @@ export default function App() {
   });
 
   const [generatedAds, setGeneratedAds] = useState<GeneratedAd[]>(() => {
-    const saved = localStorage.getItem("sas_ads");
+    const saved = sasStorage.getItem("sas_ads");
     if (saved) {
       const decoded = decodeSecureData(saved);
       if (decoded) return decoded;
@@ -134,7 +147,7 @@ export default function App() {
   });
 
   const [invoices, setInvoices] = useState<Invoice[]>(() => {
-    const saved = localStorage.getItem("sas_invoices");
+    const saved = sasStorage.getItem("sas_invoices");
     let initialInvoices: Invoice[] = [];
     if (saved) {
       const decoded = decodeSecureData(saved);
@@ -142,58 +155,30 @@ export default function App() {
         initialInvoices = decoded;
       }
     }
-    // Ensure SAS-INV-001 is always pre-seeded so the user can test the QR scanner and visual/sound complete features
-    if (!initialInvoices.some(inv => inv.id === "SAS-INV-001")) {
-      initialInvoices.unshift({
-        id: "SAS-INV-001",
-        planId: "plan_a",
-        planName: "بەشداریکردنی پاکێجی ئاسایی (Plan A)",
-        amount: 30000,
-        paymentMethod: "FIB",
-        status: "pending",
-        invoiceDate: new Date().toLocaleDateString("ku-IQ"),
-        transactionId: "TXN-777123",
-        userEmail: "sas.rashid@gmail.com",
-        whatsappSent: true,
-        receiptScreenshot: "/screenshots/receipt_simulate_fib.png"
-      });
-    }
+    // Never seed fabricated invoices or transaction identifiers into the real billing list.
     return initialInvoices;
   });
 
   // --- Secure Protection States ---
-  const [masterPin, setMasterPin] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_master_pin") || "";
-  });
-  
-  const [geminiApiKey, setGeminiApiKey] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_api_key") || "";
-  });
-
-  const [githubToken, setGithubToken] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_token") || "";
-  });
+  // Sensitive credentials are memory-only until a server-side settings service is implemented.
+  const [masterPin, setMasterPin] = useState<string>("");
+  const [geminiApiKey, setGeminiApiKey] = useState<string>("");
+  const [githubToken, setGithubToken] = useState<string>("");
   const [githubRepo, setGithubRepo] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
+    return sasStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
   });
   const [githubAutoSync, setGithubAutoSync] = useState<boolean>(() => {
-    return localStorage.getItem("sas_secure_github_autosync") === "true";
+    return sasStorage.getItem("sas_secure_github_autosync") === "true";
   });
 
-  const [editMasterPin, setEditMasterPin] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_master_pin") || "";
-  });
-  const [editGeminiKey, setEditGeminiKey] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_api_key") || "";
-  });
-  const [editGithubToken, setEditGithubToken] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_token") || "";
-  });
+  const [editMasterPin, setEditMasterPin] = useState<string>("");
+  const [editGeminiKey, setEditGeminiKey] = useState<string>("");
+  const [editGithubToken, setEditGithubToken] = useState<string>("");
   const [editGithubRepo, setEditGithubRepo] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
+    return sasStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
   });
   const [editGithubAutoSync, setEditGithubAutoSync] = useState<boolean>(() => {
-    return localStorage.getItem("sas_secure_github_autosync") === "true";
+    return sasStorage.getItem("sas_secure_github_autosync") === "true";
   });
 
   const [showSettingsPin, setShowSettingsPin] = useState<boolean>(false);
@@ -203,16 +188,11 @@ export default function App() {
   const [isSyncingAllFiles, setIsSyncingAllFiles] = useState<boolean>(false);
   const [highlightTokenInput, setHighlightTokenInput] = useState<boolean>(false);
   const [lastPushedUrl, setLastPushedUrl] = useState<string>(() => {
-    return localStorage.getItem("sas_last_pushed_url") || "";
+    return sasStorage.getItem("sas_last_pushed_url") || "";
   });
 
   const handleGithubTokenChangeImmediate = (val: string) => {
     const cleanVal = val.trim();
-    if (cleanVal === "") {
-      localStorage.removeItem("sas_secure_github_token");
-    } else {
-      localStorage.setItem("sas_secure_github_token", cleanVal);
-    }
     setGithubToken(cleanVal);
     setEditGithubToken(cleanVal);
   };
@@ -220,9 +200,9 @@ export default function App() {
   const handleGithubRepoChangeImmediate = (val: string) => {
     const cleanVal = val.trim();
     if (cleanVal === "") {
-      localStorage.removeItem("sas_secure_github_repo");
+      sasStorage.removeItem("sas_secure_github_repo");
     } else {
-      localStorage.setItem("sas_secure_github_repo", cleanVal);
+      sasStorage.setItem("sas_secure_github_repo", cleanVal);
     }
     setGithubRepo(cleanVal);
     setEditGithubRepo(cleanVal);
@@ -234,42 +214,22 @@ export default function App() {
       return;
     }
     
-    if (editMasterPin.trim() === "") {
-      localStorage.removeItem("sas_secure_master_pin");
-      setMasterPin("");
-    } else {
-      localStorage.setItem("sas_secure_master_pin", editMasterPin.trim());
-      setMasterPin(editMasterPin.trim());
-    }
-
-    if (editGeminiKey.trim() === "") {
-      localStorage.removeItem("sas_secure_api_key");
-      setGeminiApiKey("");
-    } else {
-      localStorage.setItem("sas_secure_api_key", editGeminiKey.trim());
-      setGeminiApiKey(editGeminiKey.trim());
-    }
-
-    if (editGithubToken.trim() === "") {
-      localStorage.removeItem("sas_secure_github_token");
-      setGithubToken("");
-    } else {
-      localStorage.setItem("sas_secure_github_token", editGithubToken.trim());
-      setGithubToken(editGithubToken.trim());
-    }
+    setMasterPin(editMasterPin.trim());
+    setGeminiApiKey(editGeminiKey.trim());
+    setGithubToken(editGithubToken.trim());
 
     if (editGithubRepo.trim() === "") {
-      localStorage.removeItem("sas_secure_github_repo");
+      sasStorage.removeItem("sas_secure_github_repo");
       setGithubRepo("");
     } else {
-      localStorage.setItem("sas_secure_github_repo", editGithubRepo.trim());
+      sasStorage.setItem("sas_secure_github_repo", editGithubRepo.trim());
       setGithubRepo(editGithubRepo.trim());
     }
 
-    localStorage.setItem("sas_secure_github_autosync", editGithubAutoSync ? "true" : "false");
+    sasStorage.setItem("sas_secure_github_autosync", editGithubAutoSync ? "true" : "false");
     setGithubAutoSync(editGithubAutoSync);
 
-    triggerNotification("ڕێکخستنەکانی ئەمنی و کلیلەکان بە سەرکەوتوویی پاشەکەوت کران!");
+    triggerNotification("PIN و کلیلەکان تەنها لە بیرگەی کاتی ئەم دانیشتنەدا دەمێنن؛ کۆگاکردنی پارێزراوی سێرڤەرییان هێشتا جێبەجێ نەکراوە.");
   };
 
   const syncToGitHub = async (latestProducts?: DigitalProduct[], latestAds?: GeneratedAd[], latestActivePlan?: ActivePlan) => {
@@ -283,6 +243,12 @@ export default function App() {
     triggerNotification(isAuto ? "هاوکاتکردنی خۆکارانە لەگەڵ گیتھەبدا دەستی پێکرد..." : "دەستکرا بە هاوکاتکردن و ناردنی داتاکان بۆ کۆگای گیتھەب...");
 
     try {
+      const accessToken = await getSupabaseAccessToken();
+      if (!accessToken) {
+        triggerNotification("تکایە بە هەژماری SAS بچۆ ژوورەوە پێش هاوکاتکردن.");
+        return;
+      }
+
       const dataToSync = {
         exportedAt: new Date().toISOString(),
         user: userEmail,
@@ -295,6 +261,7 @@ export default function App() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           token: githubToken,
@@ -319,8 +286,9 @@ export default function App() {
   };
 
   const triggerAutoSyncIfEnabled = (latestProducts?: DigitalProduct[], latestAds?: GeneratedAd[], latestActivePlan?: ActivePlan) => {
-    const hasGitHubConfig = localStorage.getItem("sas_secure_github_token") && localStorage.getItem("sas_secure_github_repo");
-    if (localStorage.getItem("sas_secure_github_autosync") === "true" && hasGitHubConfig) {
+    if (!storageScopeReady) return;
+    const hasGitHubConfig = Boolean(githubToken && githubRepo);
+    if (githubAutoSync && hasGitHubConfig) {
       syncToGitHub(latestProducts, latestAds, latestActivePlan);
     }
   };
@@ -345,30 +313,31 @@ export default function App() {
     };
 
     try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith("sas_")) {
-          // Do not backup sensitive security tokens
-          if (key === "sas_secure_github_token" || key === "sas_secure_master_pin") {
-            continue;
-          }
-          const rawValue = localStorage.getItem(key);
-          const decoded = decodeSecureData(rawValue);
-          manifestData.projectKeys[key] = {
-            raw: rawValue,
-            decoded: decoded || rawValue
-          };
-        }
+      for (const [key, rawValue] of sasStorage.entries()) {
+        // Secrets are never stored in this namespace; keep an explicit denylist as defense in depth.
+        if (["sas_secure_github_token", "sas_secure_master_pin", "sas_secure_api_key"].includes(key)) continue;
+        const decoded = decodeSecureData(rawValue);
+        manifestData.projectKeys[key] = {
+          raw: rawValue,
+          decoded: decoded || rawValue
+        };
       }
     } catch (err) {
       console.error("Error generating manifest:", err);
     }
 
     try {
+      const accessToken = await getSupabaseAccessToken();
+      if (!accessToken) {
+        triggerNotification("تکایە بە هەژماری خاوەن بچۆ ژوورەوە پێش ناردنی فایلەکانی پڕۆژە.");
+        return;
+      }
+
       const res = await fetch("/api/github/push-all-workspace-files", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           token: githubToken,
@@ -381,13 +350,13 @@ export default function App() {
       if (res.ok && resData.success) {
         triggerNotification(`بۆلت؟ نا، ئێمە زۆر باشترین! مانیفێستی داتاکانی لۆکاڵ بە سەرکەوتوویی دروستکرا و تەواوی پڕۆژەکە ڕەوانەی کۆگای ${githubRepo || "SAS-Platform"} کرا! 🚀`);
         if (resData.repoUrl) {
-          localStorage.setItem("sas_last_pushed_url", resData.repoUrl);
+          sasStorage.setItem("sas_last_pushed_url", resData.repoUrl);
           setLastPushedUrl(resData.repoUrl);
         }
         if (!githubRepo) {
           const urlParts = resData.repoUrl.split("/");
           const calculatedRepo = `${urlParts[urlParts.length - 2]}/${urlParts[urlParts.length - 1]}`;
-          localStorage.setItem("sas_secure_github_repo", calculatedRepo);
+          sasStorage.setItem("sas_secure_github_repo", calculatedRepo);
           setGithubRepo(calculatedRepo);
           setEditGithubRepo(calculatedRepo);
         }
@@ -406,20 +375,14 @@ export default function App() {
     return new URLSearchParams(window.location.search).get("shareInvoice");
   });
 
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
-    const savedPin = localStorage.getItem("sas_secure_master_pin");
-    return !savedPin; // Unlocked if no PIN configured yet, else locked
-  });
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(true);
 
   const [pinInput, setPinInput] = useState<string>("");
   const [showPinInput, setShowPinInput] = useState<boolean>(false);
   const [unlockError, setUnlockError] = useState<string>("");
 
   const handleUnlockAttempt = () => {
-    const savedPin = localStorage.getItem("sas_secure_master_pin");
-    const savedKey = localStorage.getItem("sas_secure_api_key");
-    
-    if (pinInput === savedPin || (savedKey && pinInput === savedKey)) {
+    if (masterPin && pinInput === masterPin) {
       setIsUnlocked(true);
       setUnlockError("");
       setPinInput("");
@@ -439,7 +402,11 @@ export default function App() {
   // --- UI Layout States ---
   const [activeTab, setActiveTab] = useState<"dashboard" | "creator" | "ads" | "store" | "billing" | "reports" | "ai-hub">("dashboard");
   const [isEmailModalOpen, setIsEmailModalOpen] = useState<boolean>(false);
-  const [newEmailInput, setNewEmailInput] = useState<string>(userEmail);
+  const [newEmailInput, setNewEmailInput] = useState<string>("");
+  const [authPasswordInput, setAuthPasswordInput] = useState<string>("");
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [authFeedback, setAuthFeedback] = useState<string>("");
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState<boolean>(false);
   const [focusedSection, setFocusedSection] = useState<string | null>(null);
   const [isFocusModeEnabled, setIsFocusModeEnabled] = useState<boolean>(true);
   const [isAdminMobileOpen, setIsAdminMobileOpen] = useState<boolean>(false);
@@ -449,13 +416,44 @@ export default function App() {
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [isPlatformUrlCopied, setIsPlatformUrlCopied] = useState<boolean>(false);
 
+  // Remove legacy browser-stored credentials; they are no longer trusted or restored.
+  useEffect(() => {
+    ["sas_secure_master_pin", "sas_secure_api_key", "sas_secure_github_token"].forEach((key) => {
+      localStorage.removeItem(key);
+    });
+  }, []);
+
   // Reset focus when tab changes
   useEffect(() => {
     setFocusedSection(null);
   }, [activeTab]);
 
+  // Drop transient credentials whenever the authenticated account changes or signs out.
+  useEffect(() => {
+    setMasterPin("");
+    setGeminiApiKey("");
+    setGithubToken("");
+    setEditMasterPin("");
+    setEditGeminiKey("");
+    setEditGithubToken("");
+    setIsUnlocked(true);
+  }, [authUser?.id]);
+
+  // Switch local data to the authenticated account only after Supabase has resolved its session.
+  useEffect(() => {
+    if (authLoading) return;
+    const nextScope = authUser?.id ?? null;
+    const shouldReload = setSasStorageScope(nextScope, isOwner);
+    if (shouldReload) {
+      window.location.reload();
+      return;
+    }
+    setStorageScopeId(nextScope ?? "guest");
+  }, [authLoading, authUser?.id, isOwner]);
+
   // Sync Active Plan dynamically based on Owner status
   useEffect(() => {
+    if (!storageScopeReady) return;
     if (isOwner) {
       const ownerPlan: ActivePlan = {
         planId: "owner_unlimited",
@@ -471,7 +469,7 @@ export default function App() {
       };
       setActivePlan(ownerPlan);
     } else {
-      const saved = localStorage.getItem("sas_active_plan");
+      const saved = sasStorage.getItem("sas_active_plan");
       if (saved) {
         try {
           const decoded = decodeSecureData(saved);
@@ -537,60 +535,116 @@ export default function App() {
 
   // Sync to localStorage
   useEffect(() => {
-    localStorage.setItem("sas_agreed", hasAgreedTerms ? "true" : "false");
+    sasStorage.setItem("sas_agreed", hasAgreedTerms ? "true" : "false");
   }, [hasAgreedTerms]);
 
   useEffect(() => {
-    localStorage.setItem("sas_active_plan", encodeSecureData(activePlan));
-  }, [activePlan]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_active_plan", encodeSecureData(activePlan));
+  }, [activePlan, storageScopeReady]);
 
   useEffect(() => {
-    localStorage.setItem("sas_products", encodeSecureData(createdProducts));
-  }, [createdProducts]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_products", encodeSecureData(createdProducts));
+  }, [createdProducts, storageScopeReady]);
 
   useEffect(() => {
-    localStorage.setItem("sas_ads", encodeSecureData(generatedAds));
-  }, [generatedAds]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_ads", encodeSecureData(generatedAds));
+  }, [generatedAds, storageScopeReady]);
 
   useEffect(() => {
-    localStorage.setItem("sas_invoices", encodeSecureData(invoices));
-  }, [invoices]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_invoices", encodeSecureData(invoices));
+  }, [invoices, storageScopeReady]);
 
   useEffect(() => {
+    if (!storageScopeReady) return;
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "sas_invoices") {
+      if (e.key === sasStorage.storageKey("sas_invoices")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded && Array.isArray(decoded)) {
-          setInvoices(decoded);
-        }
+        if (decoded && Array.isArray(decoded)) setInvoices(decoded);
       }
-      if (e.key === "sas_active_plan") {
+      if (e.key === sasStorage.storageKey("sas_active_plan")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded) {
-          setActivePlan(decoded);
-        }
+        if (decoded) setActivePlan(decoded);
       }
-      if (e.key === "sas_products") {
+      if (e.key === sasStorage.storageKey("sas_products")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded && Array.isArray(decoded)) {
-          setCreatedProducts(decoded);
-        }
+        if (decoded && Array.isArray(decoded)) setCreatedProducts(decoded);
       }
-      if (e.key === "sas_ads") {
+      if (e.key === sasStorage.storageKey("sas_ads")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded && Array.isArray(decoded)) {
-          setGeneratedAds(decoded);
-        }
+        if (decoded && Array.isArray(decoded)) setGeneratedAds(decoded);
       }
     };
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
+  }, [storageScopeReady]);
 
   // Alert handler
   const triggerNotification = (msg: string) => {
     setShowNotification(msg);
     setTimeout(() => setShowNotification(""), 4500);
+  };
+
+  const handleAuthSubmit = async () => {
+    const email = newEmailInput.trim().toLowerCase();
+    if (!authConfigured) {
+      setAuthFeedback("Supabase sign-in is not configured for this deployment.");
+      return;
+    }
+    if (!email || !email.includes("@")) {
+      setAuthFeedback(lang === "en" ? "Enter a valid email address." : (lang === "ar" ? "أدخل بريداً إلكترونياً صحيحاً." : "تکایە ئیمەیڵێکی دروست بنووسە."));
+      return;
+    }
+    if (!authPasswordInput) {
+      setAuthFeedback(lang === "en" ? "Enter your password." : (lang === "ar" ? "أدخل كلمة المرور." : "تکایە وشەی نهێنی بنووسە."));
+      return;
+    }
+    if (authMode === "signup" && authPasswordInput.length < 8) {
+      setAuthFeedback(lang === "en" ? "Use a password with at least 8 characters." : (lang === "ar" ? "استخدم كلمة مرور من 8 أحرف على الأقل." : "وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت."));
+      return;
+    }
+
+    setIsAuthSubmitting(true);
+    setAuthFeedback("");
+    const result = authMode === "signup"
+      ? await signUp(email, authPasswordInput, lang)
+      : await signIn(email, authPasswordInput);
+    setIsAuthSubmitting(false);
+
+    if (result.error) {
+      setAuthFeedback(result.error);
+      return;
+    }
+
+    if (authMode === "signup" && "needsEmailConfirmation" in result && result.needsEmailConfirmation) {
+      setAuthPasswordInput("");
+      setAuthFeedback(lang === "en"
+        ? "Check your email and confirm your account before signing in."
+        : (lang === "ar" ? "تحقق من بريدك الإلكتروني وأكد الحساب قبل تسجيل الدخول." : "ئیمەیڵەکەت بپشکنە و هەژمارەکەت پشتڕاست بکەرەوە، پاشان بچۆ ژوورەوە."));
+      return;
+    }
+
+    await refreshUser();
+    setAuthPasswordInput("");
+    setIsEmailModalOpen(false);
+    triggerNotification(lang === "en" ? "Signed in successfully." : (lang === "ar" ? "تم تسجيل الدخول بنجاح." : "بە سەرکەوتوویی چوویتە ژوورەوە."));
+  };
+
+  const handleAuthSignOut = async () => {
+    setIsAuthSubmitting(true);
+    const result = await signOut();
+    setIsAuthSubmitting(false);
+    if (result.error) {
+      setAuthFeedback(result.error);
+      return;
+    }
+    await refreshUser();
+    setAuthPasswordInput("");
+    setIsEmailModalOpen(false);
+    triggerNotification(lang === "en" ? "Signed out." : (lang === "ar" ? "تم تسجيل الخروج." : "چوویتە دەرەوە."));
   };
 
   const handleAgreeTerms = () => {
@@ -817,6 +871,14 @@ export default function App() {
     triggerNotification("١,٠٠٠,٠٠٠ تۆکنی نوێ بە سەرکەوتوویی بۆ هەژمارەکەت زیادکرا! ئێستا دەتوانیت بۆ بەشداربوان بەکاری بهێنیت.");
     triggerAutoSyncIfEnabled(createdProducts, generatedAds, nextPlan);
   };
+
+  if (!storageScopeReady) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-300 text-sm">
+        {lang === "en" ? "Preparing your secure account space..." : (lang === "ar" ? "جارٍ تجهيز مساحة حسابك الآمنة..." : "ئامادەکردنی شوێنی پارێزراوی هەژمارەکەت...")}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none relative pb-12 overflow-x-hidden">
@@ -1179,119 +1241,108 @@ export default function App() {
                 dir={dirAttr}
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full filter blur-2xl pointer-events-none" />
-                
+
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
                   <div className="flex items-center gap-2">
-                    <User className="text-amber-500" size={20} />
+                    <Shield className="text-amber-500" size={20} />
                     <h3 className="text-lg font-black text-white">
-                      {lang === "en" ? "Change Account Email" : (lang === "ar" ? "تغيير البريد الإلكتروني للحساب" : "گۆڕینی ئیمەیڵی ئەژمار")}
+                      {authUser ? (lang === "en" ? "Your SAS Account" : (lang === "ar" ? "حساب SAS الخاص بك" : "هەژماری SAS ـی تۆ")) : (authMode === "signin" ? (lang === "en" ? "Sign in" : (lang === "ar" ? "تسجيل الدخول" : "چوونەژوورەوە")) : (lang === "en" ? "Create account" : (lang === "ar" ? "إنشاء حساب" : "دروستکردنی هەژمار")))}
                     </h3>
                   </div>
                   <button
                     onClick={() => setIsEmailModalOpen(false)}
                     className="text-slate-500 hover:text-slate-300 font-bold transition p-1 cursor-pointer"
+                    aria-label="Close account dialog"
                   >
                     ✕
                   </button>
                 </div>
 
-                <div className="space-y-4">
-                  <p className="text-xs text-slate-400 leading-relaxed text-right">
-                    {lang === "en" 
-                      ? "Enter any email to create a custom user session, or switch to the owner's email to unlock full owner/admin privileges with unlimited free budget." 
-                      : (lang === "ar" 
-                        ? "أدخل أي بريد إلكتروني لإنشاء جلسة مستخدم مخصصة، أو قم بالتبديل إلى بريد المالك لتفعيل صلاحيات المالك الكاملة مع ميزانية مجانية غير محدودة." 
-                        : "ئیمەیڵێکی نوێ بنووسە بۆ تاقیکردنەوەی پلاتفۆرمەکە وەک بەشداربوو، یان ئیمەیڵی خاوەن بنووسە بۆ بەدەستهێنانی دەسەڵاتی تەواوی بەڕێوەبەر و کاراکردنی هەموو بەرهەمەکان بە بێبەرامبەر و بێکۆتا.")}
+                {!authConfigured ? (
+                  <p className="text-sm text-amber-300 leading-relaxed">
+                    Supabase sign-in is not configured for this deployment. The account and owner controls remain locked until the public Supabase URL and publishable key are configured.
                   </p>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-extrabold text-slate-300 block text-right">
-                      {lang === "en" ? "Account Email Address" : "ناونیشانی ئیمەیڵی چالاک"}
-                    </label>
-                    <input
-                      type="email"
-                      value={newEmailInput}
-                      onChange={(e) => setNewEmailInput(e.target.value)}
-                      placeholder="e.g. user@example.com"
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl py-3 px-4 text-sm text-slate-200 transition outline-none text-left"
-                    />
-                  </div>
-
-                  {/* Fast Selector Presets */}
-                  <div className="pt-2">
-                    <span className="text-[10px] text-slate-500 font-extrabold block mb-2 uppercase tracking-wider text-right">
-                      {lang === "en" ? "Quick Presets" : "دیاریکردنی خێرا (Presets)"}
-                    </span>
-                    <div className="flex flex-col gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setNewEmailInput("sas.rashid@gmail.com")}
-                        className={`w-full p-3 rounded-xl border text-xs flex items-center justify-between transition cursor-pointer ${
-                          newEmailInput.toLowerCase() === "sas.rashid@gmail.com"
-                            ? "bg-amber-500/10 border-amber-500/30 text-amber-400 font-bold"
-                            : "bg-slate-950 border-slate-800/80 hover:bg-slate-850 text-slate-300"
-                        }`}
-                        dir="rtl"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Shield size={14} className="text-amber-500" />
-                          <span>sas.rashid@gmail.com</span>
-                        </div>
-                        <span className="text-[9px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-black uppercase">
-                          {lang === "en" ? "Owner (Free)" : "خاوەن پلاتفۆرم"}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setNewEmailInput("customer@example.com")}
-                        className={`w-full p-3 rounded-xl border text-xs flex items-center justify-between transition cursor-pointer ${
-                          newEmailInput.toLowerCase() === "customer@example.com"
-                            ? "bg-blue-500/10 border-blue-500/30 text-blue-400 font-bold"
-                            : "bg-slate-950 border-slate-800/80 hover:bg-slate-850 text-slate-300"
-                        }`}
-                        dir="rtl"
-                      >
-                        <div className="flex items-center gap-2">
-                          <User size={14} className="text-blue-400" />
-                          <span>customer@example.com</span>
-                        </div>
-                        <span className="text-[9px] bg-blue-500/10 text-blue-400 px-1.5 py-0.5 rounded font-black uppercase">
-                          {lang === "en" ? "Standard Client" : "کڕیاری ئاسایی"}
-                        </span>
-                      </button>
+                ) : authLoading ? (
+                  <p className="text-sm text-slate-400">{lang === "en" ? "Checking your secure session..." : (lang === "ar" ? "جارٍ التحقق من جلستك الآمنة..." : "پشکنینی چوونەژوورەوەی پارێزراوت...")}</p>
+                ) : authUser ? (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
+                      <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">{lang === "en" ? "Signed in as" : (lang === "ar" ? "تم تسجيل الدخول باسم" : "چوویتە ژوورەوە وەک")}</p>
+                      <p className="text-sm text-white font-bold mt-1 break-all">{authUser.email}</p>
+                      <p className="text-xs text-slate-400 mt-2">{lang === "en" ? "Verified profile role" : (lang === "ar" ? "دور الملف الشخصي الموثق" : "ڕۆڵی پرۆفایلی پشتڕاستکراو")}: <span className={authRole === "owner" ? "text-amber-400 font-bold" : "text-slate-300"}>{authRole}</span></p>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleAuthSignOut()}
+                      disabled={isAuthSubmitting}
+                      className="w-full bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white py-3 rounded-xl font-black text-sm transition"
+                    >
+                      {isAuthSubmitting ? (lang === "en" ? "Please wait..." : "چاوەڕێبە...") : (lang === "en" ? "Sign out" : (lang === "ar" ? "تسجيل الخروج" : "چوونەدەرەوە"))}
+                    </button>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-3 mt-6 border-t border-slate-800 pt-4">
-                  <button
-                    onClick={() => {
-                      if (!newEmailInput.trim() || !newEmailInput.includes("@")) {
-                        triggerNotification(lang === "en" ? "Please enter a valid email address!" : "تکایە ناونیشانی ئیمەیڵێکی دروست بنووسە!");
-                        return;
-                      }
-                      const emailToSave = newEmailInput.trim().toLowerCase();
-                      setUserEmail(emailToSave);
-                      localStorage.setItem("sas_user_email", emailToSave);
-                      setIsEmailModalOpen(false);
-                      triggerNotification(
-                        emailToSave === "sas.rashid@gmail.com"
-                          ? (lang === "en" ? "Switched to Owner Mode! All constraints bypassed." : "بە سەرکەوتوویی چوویە دۆخی خاوەن! هەموو تایبەتمەندییەکان کرانەوە بە خۆڕایی.")
-                          : (lang === "en" ? `Switched to ${emailToSave} session.` : `بە سەرکەوتوویی ئیمەیڵ گۆڕدرا بۆ ${emailToSave}.`)
-                      );
+                ) : (
+                  <form
+                    className="space-y-4"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void handleAuthSubmit();
                     }}
-                    className="flex-1 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 py-3 rounded-xl font-black text-xs md:text-sm shadow-lg hover:shadow-amber-500/20 transition cursor-pointer text-center"
                   >
-                    {lang === "en" ? "Save & Apply" : "پاشەکەوتکردن و کاراکردن"}
-                  </button>
-                  <button
-                    onClick={() => setIsEmailModalOpen(false)}
-                    className="px-5 bg-slate-950 hover:bg-slate-850 text-slate-400 border border-slate-800 py-3 rounded-xl font-bold text-xs md:text-sm transition cursor-pointer text-center"
-                  >
-                    {lang === "en" ? "Cancel" : "پاشگەزبوونەوە"}
-                  </button>
-                </div>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      {authMode === "signin"
+                        ? (lang === "en" ? "Sign in with your real SAS account. Owner access is granted only when the verified profile has the owner role." : (lang === "ar" ? "سجّل الدخول بحساب SAS الحقيقي. تُمنح صلاحيات المالك فقط للملف الموثق الذي يحمل دور المالك." : "بە هەژماری ڕاستەقینەی SAS بچۆ ژوورەوە. دەسەڵاتی خاوەن تەنها بە پرۆفایلی پشتڕاستکراو بە ڕۆڵی owner دەدرێت."))
+                        : (lang === "en" ? "Create an account. The platform assigns the owner role only to the pre-approved owner email; all other accounts receive the standard user role." : (lang === "ar" ? "أنشئ حساباً. تمنح المنصة دور المالك فقط للبريد المعتمد مسبقاً؛ أما الحسابات الأخرى فتحصل على دور المستخدم." : "هەژمارێک دروست بکە. پلاتفۆرم تەنها ئیمەیڵی پێشتر پەسەندکراو دەکاتە خاوەن؛ هەژمارەکانی تر ڕۆڵی بەکارهێنەری ئاسایی وەردەگرن."))}
+                    </p>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-extrabold text-slate-300 block">{lang === "en" ? "Email address" : (lang === "ar" ? "البريد الإلكتروني" : "ئیمەیڵ")}</label>
+                      <input
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={newEmailInput}
+                        onChange={(event) => setNewEmailInput(event.target.value)}
+                        placeholder="name@example.com"
+                        className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl py-3 px-4 text-sm text-slate-200 transition outline-none text-left"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-extrabold text-slate-300 block">{lang === "en" ? "Password" : (lang === "ar" ? "كلمة المرور" : "وشەی نهێنی")}</label>
+                      <input
+                        type="password"
+                        autoComplete={authMode === "signin" ? "current-password" : "new-password"}
+                        required
+                        value={authPasswordInput}
+                        onChange={(event) => setAuthPasswordInput(event.target.value)}
+                        placeholder={lang === "en" ? "At least 8 characters for new accounts" : (lang === "ar" ? "8 أحرف على الأقل للحسابات الجديدة" : "بۆ هەژماری نوێ لانیکەم ٨ پیت")}
+                        className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl py-3 px-4 text-sm text-slate-200 transition outline-none"
+                      />
+                    </div>
+
+                    {authFeedback && <p role="alert" className="text-xs text-amber-300 leading-relaxed">{authFeedback}</p>}
+
+                    <button
+                      type="submit"
+                      disabled={isAuthSubmitting}
+                      className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 py-3 rounded-xl font-black text-sm shadow-lg disabled:opacity-50 transition"
+                    >
+                      {isAuthSubmitting ? (lang === "en" ? "Please wait..." : "چاوەڕێبە...") : (authMode === "signin" ? (lang === "en" ? "Sign in securely" : (lang === "ar" ? "تسجيل الدخول بأمان" : "بە پارێزراوی بچۆ ژوورەوە")) : (lang === "en" ? "Create account" : (lang === "ar" ? "إنشاء حساب" : "دروستکردنی هەژمار")))}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode(authMode === "signin" ? "signup" : "signin");
+                        setAuthFeedback("");
+                        setAuthPasswordInput("");
+                      }}
+                      className="w-full text-xs text-slate-400 hover:text-white transition py-2"
+                    >
+                      {authMode === "signin" ? (lang === "en" ? "New here? Create an account" : (lang === "ar" ? "مستخدم جديد؟ أنشئ حساباً" : "هەژمارت نییە؟ هەژمار دروست بکە")) : (lang === "en" ? "Already have an account? Sign in" : (lang === "ar" ? "لديك حساب بالفعل؟ سجّل الدخول" : "پێشتر هەژمارت هەیە؟ بچۆ ژوورەوە"))}
+                    </button>
+                  </form>
+                )}
               </motion.div>
             </div>
           )}
@@ -1519,24 +1570,28 @@ export default function App() {
             </button>
           )}
 
-          {/* Interactive Profile Switcher */}
+          {/* Authenticated Profile */}
           <button
             onClick={() => {
-              setNewEmailInput(userEmail);
+              setNewEmailInput(authUser?.email ?? "");
+              setAuthPasswordInput("");
+              setAuthFeedback("");
+              setAuthMode("signin");
               setIsEmailModalOpen(true);
             }}
-            title={lang === "en" ? "Switch Account Email" : "گۆڕینی ناونیشانی ئیمەیڵ"}
-            className={`hidden md:flex items-center gap-2.5 bg-slate-900 hover:bg-slate-850 border border-slate-800/60 p-1.5 pl-3.5 rounded-2xl transition cursor-pointer active:scale-95 text-right ${isRtl ? "flex-row" : "flex-row-reverse"}`}
+            title={authUser ? (lang === "en" ? "Account" : "هەژمار") : (lang === "en" ? "Sign in" : "چوونەژوورەوە")}
+            aria-label={authUser ? "Open account settings" : "Sign in to SAS-Platform"}
+            className={`flex items-center gap-2 bg-slate-900 hover:bg-slate-850 border border-slate-800/60 p-1.5 sm:pl-3.5 rounded-2xl transition cursor-pointer active:scale-95 text-right ${isRtl ? "flex-row" : "flex-row-reverse"}`}
           >
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isOwner ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" : "bg-slate-850 border border-slate-700/60 text-slate-300"}`}>
               {isOwner ? <Shield size={16} /> : <User size={16} />}
             </div>
-            <div className={textAlignClass}>
+            <div className={`hidden sm:block ${textAlignClass}`}>
               <span className="text-xs font-bold text-white block leading-none flex items-center gap-1">
-                {userEmail.split("@")[0]}
+                {authUser?.email?.split("@")[0] ?? (lang === "en" ? "Guest" : "میوان")}
                 {isOwner && <span className="text-[9px] bg-amber-500 text-slate-950 px-1 py-0.5 rounded font-black uppercase">Owner</span>}
               </span>
-              <span className="text-[9px] text-slate-500 font-mono block mt-0.5">{userEmail}</span>
+              <span className="text-[9px] text-slate-500 font-mono block mt-0.5">{authUser?.email ?? (lang === "en" ? "Sign in to your account" : "بچۆ ژوورەوە بۆ هەژمارەکەت")}</span>
             </div>
           </button>
 
