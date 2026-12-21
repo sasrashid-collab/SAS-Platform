@@ -45,9 +45,9 @@ export default function TermsModal({ onAgree }: TermsModalProps) {
         {/* Logo/Icon Area */}
         <div className="flex flex-col items-center justify-center text-center mb-6">
           <div className="w-16 h-16 bg-gradient-to-tr from-amber-500 to-yellow-400 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20 mb-3">
-            <span className="text-slate-950 font-black text-2xl tracking-wider">SAS</span>
+            <span className="text-slate-950 font-black text-2xl tracking-wider">KurdKod</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">بەخێربێیت بۆ SAS-Platform</h1>
+          <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">بەخێربێیت بۆ KurdKod Platform</h1>
           <p className="text-slate-400 text-sm mt-1 max-w-md">
             یەکەمین پلاتفۆرمی کوردی بۆ دروستکردنی ئەپ، ماڵپەڕ، و یاری ٣ ڕەهەندی بەبێ کۆدکردن لە ڕێگەی ژیری دەستکردەوە.
           </p>
@@ -142,7 +142,7 @@ export default function TermsModal({ onAgree }: TermsModalProps) {
 
         <div className="text-center text-[10px] text-slate-500 mt-4 flex items-center justify-center gap-1">
           <HelpCircle size={10} />
-          <span>هەموو مافەکان پارێزراون بۆ خاوەنی پلاتفۆرم و خاوەنی بەرهەمەکان © ٢٠٢٦ SAS</span>
+          <span>هەموو مافەکان پارێزراون بۆ خاوەنی پلاتفۆرم و خاوەنی بەرهەمەکان © ٢٠٢٦ KurdKod</span>
         </div>
       </motion.div>
     </div>
