@@ -4,7 +4,7 @@
 
 Set these variables in the hosting provider's build environment:
 
-- `VITE_SUPABASE_URL`: the SAS-Platform Supabase project URL.
+- `VITE_SUPABASE_URL`: the KurdKod Platform Supabase project URL.
 - `VITE_SUPABASE_PUBLISHABLE_KEY`: the project's Supabase publishable key.
 - `SUPABASE_URL`: the same project URL, configured as a server-only variable.
 - `SUPABASE_PUBLISHABLE_KEY`: the same publishable key, configured as a server-only variable for API token validation.
