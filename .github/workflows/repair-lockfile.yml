@@ -5,8 +5,8 @@ on:
     branches:
       - "fix/**"
       - "feat/**"
-    paths-ignore:
-      - package-lock.json
+    paths:
+      - package.json
   workflow_dispatch:
 
 permissions:
