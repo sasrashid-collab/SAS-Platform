@@ -636,73 +636,6 @@ export default function AdminWhatsApp({
     URL.revokeObjectURL(url);
   };
 
-  const handleExportPDF = (inv: Invoice) => {
-    const pdfContent = `%PDF-1.4
-%
-1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-2 0 obj
-<< /Type /Pages /Kids [ 3 0 R ] /Count 1 >>
-endobj
-3 0 obj
-<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /MediaBox [ 0 0 595.27 841.89 ] /Contents 4 0 R >>
-endobj
-4 0 obj
-<< /Length 500 >>
-stream
-BT
-/F1 18 Tf
-50 800 Td
-(SAS PLATFORM OFFICIAL TRANSACTION AUDIT RECEIPT) Tj
-/F1 12 Tf
-0 -30 Td
-(Invoice ID: ${inv.id}) Tj
-0 -20 Td
-(Date: ${inv.invoiceDate}) Tj
-0 -20 Td
-(User Account: ${inv.userEmail}) Tj
-0 -20 Td
-(Service Plan: ${inv.planName}) Tj
-0 -20 Td
-(Amount: ${inv.amount.toLocaleString("en-US")} IQD) Tj
-0 -20 Td
-(Payment Method Proxy: ${inv.paymentMethod}) Tj
-0 -20 Td
-(Verification ID: ${inv.transactionId || ""}) Tj
-0 -40 Td
-(STAMP: SAS PLATFORM - CO. - ERBIL HEADQUARTERS) Tj
-0 -20 Td
-(STATUS: VERIFIED & COMPLETED AUDIT) Tj
-0 -30 Td
-(Thank you for choosing SAS No-Code Platform!) Tj
-ET
-endstream
-endobj
-xref
-0 5
-0000000000 65535 f 
-0000000018 00000 n 
-0000000067 00000 n 
-0000000122 00000 n 
-0000000281 00000 n 
-trailer
-<< /Size 5 /Root 1 0 R >>
-startxref
-850
-%%EOF`;
-
-    const blob = new Blob([pdfContent], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `SAS-Audit-Receipt-${inv.id}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   const [printHistories, setPrintHistories] = useState<Record<string, string[]>>(() => {
     const saved = localStorage.getItem("sas_invoice_print_histories");
     if (saved) {
@@ -710,13 +643,8 @@ startxref
         return JSON.parse(saved);
       } catch (e) {}
     }
-    // Static localized mock history for illustration
-    return {
-      "SAS-INV-001": [
-        "٢٠٢٦/٠٧/٠٢، ١٥:٢٢:١٠",
-        "٢٠٢٦/٠٧/٠٢، ١٨:٤٥:٠٥"
-      ]
-    };
+    // No fabricated print history: start empty until real events are recorded.
+    return {};
   });
 
   const registerPrintEvent = (invoiceId: string) => {
@@ -1470,17 +1398,6 @@ startxref
                                         {!isRtl && <FileSpreadsheet size={11} className="text-emerald-400" />}
                                         <span>Export CSV</span>
                                         {isRtl && <FileSpreadsheet size={11} className="text-emerald-400" />}
-                                      </button>
-                                      <button
-                                        onClick={() => {
-                                          handleExportPDF(inv);
-                                          setActiveDropdownId(null);
-                                        }}
-                                        className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[9px] font-bold text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg transition-all cursor-pointer border-t border-slate-800/40 w-full ${isRtl ? "justify-end animate-fade-in" : "justify-start"}`}
-                                      >
-                                        {!isRtl && <FileDown size={11} className="text-rose-400" />}
-                                        <span>Export PDF</span>
-                                        {isRtl && <FileDown size={11} className="text-rose-400" />}
                                       </button>
                                     </motion.div>
                                   </>
