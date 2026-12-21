@@ -407,7 +407,7 @@ const STATS_TRANSLATIONS = {
 
 const REALTIME_TRANSLATIONS = {
   ku: {
-    liveStatus: "بەکاتی ڕاستەقینە (WebSocket-Live) چالاکە",
+    liveStatus: "ئاگادارکردنەوەی پسوولە چالاکە",
     simulatorBtn: "ناردنی فاتورەیەکی نوێی تاقیکاری (WebSocket Push)",
     incomingTitle: "پەیوەندی ڕاستەوخۆ: فاتورەیەکی نوێ گەیشت! 🔔",
     incomingDesc: "فاتورەی {id} لە لایەن {user} بۆ {plan}.",
@@ -457,9 +457,9 @@ export default function AdminWhatsApp({
   const [filterMode, setFilterMode] = useState<"pending" | "all">("pending");
   const [searchText, setSearchText] = useState(() => sasStorage.getItem("sas_admin_search_text") || "");
 
-  // WebSocket real-time states
+  // Local real-time invoice alert state
   const [activeRealtimeAlert, setActiveRealtimeAlert] = useState<{ id: string; userEmail: string; planName: string } | null>(null);
-  const [isWebSocketActive, setIsWebSocketActive] = useState(true);
+  const [isRealtimeAlertsActive, setIsRealtimeAlertsActive] = useState(true);
   const initialInvoiceIdsRef = useRef<Set<string>>(new Set(invoices.map(inv => inv.id)));
   const audioContextRef = useRef<AudioContext | null>(null);
 
@@ -504,7 +504,7 @@ export default function AdminWhatsApp({
   };
 
   useEffect(() => {
-    if (!isWebSocketActive) return;
+    if (!isRealtimeAlertsActive) return;
 
     // Detect a newly added pending invoice that we haven't seen yet
     const newPendingInvoice = invoices.find(inv => 
@@ -531,7 +531,7 @@ export default function AdminWhatsApp({
       }, 7000);
       return () => clearTimeout(timer);
     }
-  }, [invoices, isWebSocketActive]);
+  }, [invoices, isRealtimeAlertsActive]);
 
   const handleSearchChange = (val: string) => {
     setSearchText(val);
@@ -1049,10 +1049,10 @@ startxref
             <span>{rt.liveStatus}</span>
           </div>
           <button
-            onClick={() => setIsWebSocketActive(!isWebSocketActive)}
-            className={`px-2 py-0.5 rounded-md text-[9px] font-bold transition-all ${isWebSocketActive ? "bg-emerald-950/40 text-emerald-400 border border-emerald-500/20" : "bg-slate-900 text-slate-400 border border-slate-800"}`}
+            onClick={() => setIsRealtimeAlertsActive(!isRealtimeAlertsActive)}
+            className={`px-2 py-0.5 rounded-md text-[9px] font-bold transition-all ${isRealtimeAlertsActive ? "bg-emerald-950/40 text-emerald-400 border border-emerald-500/20" : "bg-slate-900 text-slate-400 border border-slate-800"}`}
           >
-            {isWebSocketActive ? "Connected" : "Disconnected"}
+            {isRealtimeAlertsActive ? (lang === "en" ? "Alerts On" : (lang === "ar" ? "التنبيهات مفعلة" : "ئاگادارکردنەوە چالاکە")) : (lang === "en" ? "Alerts Paused" : (lang === "ar" ? "التنبيهات متوقفة" : "ئاگادارکردنەوە وەستاوە"))}
           </button>
         </div>
         
