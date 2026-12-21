@@ -1,10 +1,10 @@
 {
   "ku": {
-    "platformName": "SAS-tech Platform",
+    "platformName": "KurdKod Platform",
     "platformDesc": "پلاتفۆرمی No-Code کوردی - بەرهەمە دیجیتاڵی دروستبکە تەنها بە پڕۆمپت",
     "acceptTerms": "قبوڵکردن و چوونە ژوورەوە",
     "agreeCheckbox": "هەموو مەرج و یاساکانی سەرەوەم خوێندەوە و ڕازیم پێیان.",
-    "welcomeAgent": "سڵاو! من ئەجێنتی یارمەتیدەری SAS-tech ـم. دەتوانم تۆ ڕێنمایی کەم بۆ هەموو شتێک. دەتەوێت چ یارمەتی بگری؟",
+    "welcomeAgent": "سڵاو! من ئەجێنتی یارمەتیدەری KurdKod ـم. دەتوانم تۆ ڕێنمایی کەم بۆ هەموو شتێک. دەتەوێت چ یارمەتی بگری؟",
     "agentHints": [
       "📚 تۆضیح کردنی پلانەکان",
       "🎨 وێنایی دروستکردنی بەرهەم",
@@ -30,11 +30,11 @@
     "chatWithAgent": "دواڕۆژی بە ئەجێنتی هارمەتیدەر"
   },
   "ar": {
-    "platformName": "منصة SAS-tech",
+    "platformName": "منصة KurdKod",
     "platformDesc": "منصة No-Code عربية - أنشئ منتجات رقمية برومبت فقط",
     "acceptTerms": "القبول والدخول",
     "agreeCheckbox": "لقد قرأت وأوافق على جميع الشروط والأحكام.",
-    "welcomeAgent": "مرحباً! أنا وكيل مساعدة SAS-tech. يمكنني أن أساعدك في كل شيء. ماذا تريد؟",
+    "welcomeAgent": "مرحباً! أنا وكيل مساعدة KurdKod. يمكنني أن أساعدك في كل شيء. ماذا تريد؟",
     "agentHints": [
       "📚 شرح الخطط",
       "🎨 كيفية إنشاء منتج",
@@ -60,11 +60,11 @@
     "chatWithAgent": "تحدث مع وكيل المساعدة"
   },
   "en": {
-    "platformName": "SAS-tech Platform",
+    "platformName": "KurdKod Platform",
     "platformDesc": "No-Code Platform - Create digital products with just a prompt",
     "acceptTerms": "Accept & Enter",
     "agreeCheckbox": "I have read and agree to all terms and conditions.",
-    "welcomeAgent": "Hello! I'm the SAS-tech help agent. I can guide you through everything. What do you need?",
+    "welcomeAgent": "Hello! I'm the KurdKod help agent. I can guide you through everything. What do you need?",
     "agentHints": [
       "📚 Explain Plans",
       "🎨 How to Create Products",
