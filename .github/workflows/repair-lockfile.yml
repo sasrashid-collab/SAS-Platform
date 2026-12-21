@@ -1,0 +1,53 @@
+name: Repair and verify SAS.Platform dependencies
+
+on:
+  push:
+    branches:
+      - fix/build-config-audit-2026-12-16
+    paths-ignore:
+      - package-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  repair-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repair branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/build-config-audit-2026-12-16
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Regenerate lockfile from package.json
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Commit corrected lockfile when needed
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "Fix npm lockfile to match package.json"
+            git push origin HEAD:fix/build-config-audit-2026-12-16
+          else
+            echo "package-lock.json is already synchronized."
+          fi
+
+      - name: Install exactly from the regenerated lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
