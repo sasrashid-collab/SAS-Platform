@@ -4,9 +4,9 @@ import { MessageSquare, X, Send, Sparkles, MessageCircle, Bot } from "lucide-rea
 import { ChatMessage } from "../types";
 
 const WELCOME_MESSAGES = {
-  ku: "سڵاو! من ڕێپیشاندەری زیرەکی SAS-Platform-م. 🌟 دەتوانم یارمەتیت بدەم لە دروستکردنی ئەپ، ماڵپەڕ، یاری ٣ ڕەهەندی، یان ڕێساکانی بەشداری کردن و پارەدان. چ جۆرە پرسیارێکت هەیە؟",
-  ar: "مرحباً! أنا مساعد SAS-Platform الذكي. 🌟 يمكنني مساعدتك في إنشاء التطبيقات، المواقع الإلكترونية، الألعاب ثلاثية الأبعاد، أو توضيح شروط الاشتراك والدفع. ما هو سؤالك؟",
-  en: "Hello! I am the SAS-Platform intelligent assistant. 🌟 I can help you build apps, websites, 3D games, or guide you through subscription and payment rules. What is your question?"
+  ku: "سڵاو! من ڕێپیشاندەری زیرەکی KurdKod Platform-م. 🌟 دەتوانم یارمەتیت بدەم لە دروستکردنی ئەپ، ماڵپەڕ، یاری ٣ ڕەهەندی، یان ڕێساکانی بەشداری کردن و پارەدان. چ جۆرە پرسیارێکت هەیە؟",
+  ar: "مرحباً! أنا مساعد KurdKod Platform الذكي. 🌟 يمكنني مساعدتك في إنشاء التطبيقات، المواقع الإلكترونية، الألعاب ثلاثية الأبعاد، أو توضيح شروط الاشتراك والدفع. ما هو سؤالك؟",
+  en: "Hello! I am the KurdKod Platform intelligent assistant. 🌟 I can help you build apps, websites, 3D games, or guide you through subscription and payment rules. What is your question?"
 };
 
 const QUICK_PROMPTS = {
@@ -226,7 +226,7 @@ export default function AICompanion({ lang = "ku" }: { lang?: "ku" | "ar" | "en"
                       ? "bg-blue-600 text-white" 
                       : "bg-amber-500 text-slate-950 font-bold"
                   }`}>
-                    {msg.role === "user" ? ui.userLabel : "SAS"}
+                    {msg.role === "user" ? ui.userLabel : "KurdKod"}
                   </div>
                   
                   {/* Message Bubble */}
@@ -243,7 +243,7 @@ export default function AICompanion({ lang = "ku" }: { lang?: "ku" | "ar" | "en"
 
               {isTyping && (
                 <div className="flex gap-2.5 items-center">
-                  <div className="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-xs font-bold shrink-0">SAS</div>
+                  <div className="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-xs font-bold shrink-0">KurdKod</div>
                   <div className="bg-slate-800 text-slate-300 rounded-2xl rounded-tl-none px-4 py-3 text-sm border border-slate-700/50">
                     <div className="flex gap-1 items-center py-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "0ms" }}></span>
