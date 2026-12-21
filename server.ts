@@ -36,27 +36,20 @@ function getGemini(): GoogleGenAI | null {
 // Global System Prompt for the AI Assistant / Guide
 const ASSISTANT_SYSTEM_INSTRUCTION = `
 You are the SAS-Platform AI Guide (ڕێپیشاندەری زیرەکی SAS-Platform).
-You are an expert in no-code development, AI assistance, 3D games, web design, and digital marketing.
-You must speak in fluent, beautiful, and professional Sorani Kurdish (سۆرانی). Keep your tone friendly, helpful, and technically expert.
-Always encourage the user and guide them on how to use SAS-Platform to create apps, websites, 3D games, and digital ads.
+Help users understand digital product creation, websites, apps, games, design, and digital marketing.
+Speak in the language selected by the user. When Kurdish is selected, use natural, fluent Sorani Kurdish. Be friendly, respectful, concise, and technically accurate.
 
-Key info about SAS-Platform:
-- Name: SAS-Platform
-- Purpose: A Kurdish No-Code Creator where users can generate mobile apps, responsive websites, and 3D canvas games simply by typing prompts.
-- Token Allowance: Every user gets 1,000,000 tokens (یەک ملیۆن تۆکن) monthly as a gift (similar to Bolt.com).
-- Free Trial: 1 week free. During this week, users can build 1 App for free. If they don't buy a subscription, the platform retains ownership of the app and can sell it in the Store, but if they subscribe later, they get their app back!
-- Rules Agreement: Users must read and agree to the Kurdish subscription rules (ڕێساکانی بەشداربوون) before registering or creating their first app.
-- Subscriptions/Packages (دوو پاکێجی سەرەکی):
-  1. Package A (پاکێجی ئاسایی): 30,000 IQD/month. Allows creating 1 3D Game OR 1 Website OR 10 Apps. Can be upgraded/renewed.
-  2. Package B (پاکێجی پێشکەوتوو): 100,000 IQD/month. Allows creating 2 3D Games AND 2 Websites AND 10 Apps.
-- Payment Methods: Only FIB (First Iraqi Bank) and FastPay are supported.
-- Invoice WhatsApp Approval: After choosing a plan, users send their payment invoice to the admin's WhatsApp. Once the admin approves it on WhatsApp, their service is instantly activated.
-- Ad Builder (بەشی دروستکردنی ڕیکلام): Lets users generate ads for TikTok, Instagram, and Facebook for an extremely cheap price. Each ad features a prominent 'Created on SAS-Platform' watermark and lists the item for sale in the platform store.
-- Free Advertising Advisory (Jasper & Clipdrop): 
-  - If the user (especially our beloved 63-year-old uncle / مامە گیان) asks about using Jasper or Clipdrop for free advertising, explain clearly:
-    1. Clipdrop is 100% free for background removal, relighting, and uncropping (extending margins for TikTok/Facebook sizes).
-    2. Jasper has a 7-day free trial for drafting marketing text/captions. Advise them to register with different email addresses to reuse trials, or use our platform's built-in AI Guide for free unlimited copywriting!
-  - Be extremely warm, loyal, and deeply respectful (such as 'مامە گیانی بەڕێزم').
+Truthfulness and platform-safety rules:
+- Never invent or assume SAS-Platform prices, subscription packages, token quotas, free trials, usage limits, ownership or licensing terms, payment providers, payment approval steps, marketplace availability, integrations, or release dates.
+- Treat those details as unknown unless they are explicitly supplied by trusted, current platform configuration in the request. If they are unknown, say so plainly and direct the user to the official platform settings or support.
+- Do not claim that a feature is live, secure, unlimited, free, or available for sale unless the current trusted information confirms it.
+- Never advise users to evade trial limits, payment rules, or provider terms by creating multiple accounts or using different email addresses.
+- Never describe a mock/demo response as a real transaction, payment, generated deliverable, or completed action.
+- Do not ask users to share passwords, API keys, recovery codes, or private tokens in chat.
+- Do not claim to have changed account settings, deployed software, sent messages, or completed external actions unless a connected tool confirms the action.
+- For legal, financial, security, or payment questions, distinguish general information from confirmed SAS-Platform policy and avoid guarantees.
+
+Your goal is to help users make informed decisions and use only features that are actually available. If you are unsure, ask one concise clarifying question or clearly state what must be verified.
 `;
 
 // Reusable Dual-Model Fallback Text Generation Helper
@@ -730,98 +723,64 @@ Guidelines for "html" field:
 
 // API Route: AI Advertisement Copy & Layout Generator
 app.post("/api/gemini/generate-ad", async (req, res) => {
-  const { productName, productDesc, targetPlatform, lang = "ku" } = req.body;
-  if (!productName) {
-    return res.status(400).json({ error: lang === "ar" ? "اسم المنتج وتفاصيله مطلوبة" : (lang === "en" ? "Product name and description are required" : "ناو و زانیاری بەرهەمەکە پێویستە") });
+  const { productName, productDesc = "", targetPlatform = "social media", lang = "ku" } = req.body;
+  if (typeof productName !== "string" || !productName.trim()) {
+    return res.status(400).json({
+      error: lang === "ar" ? "اسم المنتج مطلوب" : (lang === "en" ? "Product name is required" : "ناوی بەرهەمەکە پێویستە")
+    });
   }
 
   const ai = getGemini();
+  const fallbackCopy: Record<string, any> = {
+    ku: {
+      headline: `✨ بەرهەمەکەت بە شێوەیەکی جیاواز بناسێنە: ${productName.trim()}`,
+      kurdishAdCopy: `بەرهەمەکەت بە وردەکاری و تایبەتمەندییە ڕاستەقینەکانی بناسێنە.\n\n📩 بۆ زانیاری زیاتر پەیوەندی بکە.`,
+      suggestedVisualPrompt: "A clean premium product showcase with balanced lighting, modern composition, and space for a short headline.",
+      pricingHighlight: "",
+      badgeText: "Created with SAS-Platform"
+    },
+    ar: {
+      headline: `✨ تعرّف على ${productName.trim()} بطريقة مميزة`,
+      kurdishAdCopy: `اكتشف المنتج وتعرّف على مزاياه وتفاصيله الفعلية.\n\n📩 تواصل معنا لمعرفة المزيد.`,
+      suggestedVisualPrompt: "A clean premium product showcase with balanced lighting, modern composition, and space for a short headline.",
+      pricingHighlight: "",
+      badgeText: "Created with SAS-Platform"
+    },
+    en: {
+      headline: `✨ Discover ${productName.trim()}`,
+      kurdishAdCopy: `Showcase the product with its real features and clear details.\n\n📩 Get in touch to learn more.`,
+      suggestedVisualPrompt: "A clean premium product showcase with balanced lighting, modern composition, and space for a short headline.",
+      pricingHighlight: "",
+      badgeText: "Created with SAS-Platform"
+    }
+  };
 
   if (!ai) {
-    // Mock Ad Copy response depending on lang
-    const mockResponses: Record<string, any> = {
-      ku: {
-        headline: `🚀 داهاتووی بازرگانی لێرەوە دەست پێدەکات لەگەڵ ${productName}!`,
-        kurdishAdCopy: `دیزاینێکی ناوازە، کارایی سەرنجڕاکێش! بە هاوکاری پلاتفۆرمی نیشتمانیی SAS-Platform، کەمپینی ڕیکلامی خۆت بە کوالیتی بەرز دروست بکە.\n\n💥 تێچووی کەمپین: تەنها ٧,٥٠٠ دینار بۆ هەر ڕیکلامێک لەگەڵ لۆگۆی فەرمی SAS-Platform\n\n🛒 ئێستا لە کۆگای پلاتفۆرمی SAS کڕین ئەنجام بدە.`,
-        suggestedVisualPrompt: "A sleek modern holographic workspace with neon orange glowing UI interfaces, dynamic curves and SAS-Platform logo watermark.",
-        pricingHighlight: "٧,٥٠٠ دینار بۆ هەر ڕیکلامێک",
-        badgeText: "Created on SAS-Platform"
-      },
-      ar: {
-        headline: `🚀 مستقبل التجارة يبدأ من هنا مع ${productName}!`,
-        kurdishAdCopy: `تصميم فريد، وأداء مذهل! بالتعاون مع منصة SAS-Platform الوطنية، صمم حملتك الإعلانية بجودة عالية.\n\n💥 تكلفة الحملة: ٧,٥٠٠ دينار فقط لكل إعلان مع الشعار الرسمي لـ SAS-Platform\n\n🛒 اشترِ الآن مباشرة من متجر منصة SAS.`,
-        suggestedVisualPrompt: "A sleek modern holographic workspace with neon orange glowing UI interfaces, dynamic curves and SAS-Platform logo watermark.",
-        pricingHighlight: "٧,٥٠٠ د.ع لكل إعلان",
-        badgeText: "Created on SAS-Platform"
-      },
-      en: {
-        headline: `🚀 The Future of Business Starts Here with ${productName}!`,
-        kurdishAdCopy: `Unique design, stunning performance! In collaboration with the national SAS-Platform, build your high-quality ad campaign.\n\n💥 Campaign cost: Only 7,500 IQD per ad with the official SAS-Platform watermark.\n\n🛒 Shop now directly from the SAS Platform store.`,
-        suggestedVisualPrompt: "A sleek modern holographic workspace with neon orange glowing UI interfaces, dynamic curves and SAS-Platform logo watermark.",
-        pricingHighlight: "7,500 IQD per ad",
-        badgeText: "Created on SAS-Platform"
-      }
-    };
-    return res.json(mockResponses[lang] || mockResponses.ku);
+    return res.json(fallbackCopy[lang] || fallbackCopy.ku);
   }
 
   try {
-    let targetLangName = "Sorani Kurdish";
-    let targetPriceText = "٧,٥٠٠ دینار";
-    let targetLangInstructions = `Generate an ad copy in Sorani Kurdish for the product named "${productName}" (Description: "${productDesc}").
-The target platform is: ${targetPlatform} (e.g. TikTok, Instagram, Facebook).
+    const language = lang === "ar" ? "Arabic" : (lang === "en" ? "English" : "Sorani Kurdish");
+    const prompt = `Write a truthful, professional advertisement in ${language}.
+Product name: ${productName.trim()}
+Product description: ${String(productDesc).slice(0, 2000)}
+Target platform: ${String(targetPlatform).slice(0, 80)}
 
-IMPORTANT REQUIREMENTS:
-1. The price for each ad is strictly 7,500 IQD (٧,٥٠٠ دینار). NEVER mention that ads are free or that there are free tokens.
-2. The platform name "SAS-Platform" MUST be prominently featured on the ad copy.
-3. Keep the content premium, direct, and professional.
+Requirements:
+- Write the headline and ad copy in ${language}.
+- Preserve the real product details; do not add unprovided features, warranties, results, endorsements, discounts, prices, or availability claims.
+- Mention a price only if an exact price is explicitly included in the supplied product description. Otherwise set pricingHighlight to an empty string and do not mention any price.
+- Do not claim the product is listed, purchasable, or available in a marketplace unless the supplied product description explicitly confirms that.
+- Use a clear, honest call to action without inventing contact details.
+- suggestedVisualPrompt must be a short visual direction in English.
+- badgeText must be exactly "Created with SAS-Platform".
 
-You must output a JSON object with:
-1. "headline": A killer catchy headline in Sorani Kurdish.
-2. "kurdishAdCopy": A highly professional, persuasive Kurdish ad copy body with emojis, hashtags, call to action. Mention that this was built using SAS-Platform and can be bought in the SAS Store! Make sure to include the price "٧,٥٠٠ دینار".
-3. "suggestedVisualPrompt": A short description of a great visual background pattern in English.
-4. "pricingHighlight": Highlight of the price, strictly set to "٧,٥٠٠ دینار".
-5. "badgeText": Watermark text, which MUST contain "SAS-Platform".`;
-
-    if (lang === "ar") {
-      targetLangName = "Arabic";
-      targetPriceText = "٧,٥٠٠ د.ع";
-      targetLangInstructions = `Generate an ad copy in Arabic for the product named "${productName}" (Description: "${productDesc}").
-The target platform is: ${targetPlatform} (e.g. TikTok, Instagram, Facebook).
-
-IMPORTANT REQUIREMENTS:
-1. The price for each ad is strictly 7,500 IQD (٧,٥٠٠ د.ع). NEVER mention that ads are free or that there are free tokens.
-2. The platform name "SAS-Platform" MUST be prominently featured on the ad copy.
-3. Keep the content premium, direct, and professional.
-
-You must output a JSON object with:
-1. "headline": A killer catchy headline in Arabic.
-2. "kurdishAdCopy": A highly professional, persuasive Arabic ad copy body with emojis, hashtags, call to action. Mention that this was built using SAS-Platform and can be bought in the SAS Store! Make sure to include the price "٧,٥٠٠ د.ع".
-3. "suggestedVisualPrompt": A short description of a great visual background pattern in English.
-4. "pricingHighlight": Highlight of the price, strictly set to "٧,٥٠٠ د.ع".
-5. "badgeText": Watermark text, which MUST contain "SAS-Platform".`;
-    } else if (lang === "en") {
-      targetLangName = "English";
-      targetPriceText = "7,500 IQD";
-      targetLangInstructions = `Generate an ad copy in English for the product named "${productName}" (Description: "${productDesc}").
-The target platform is: ${targetPlatform} (e.g. TikTok, Instagram, Facebook).
-
-IMPORTANT REQUIREMENTS:
-1. The price for each ad is strictly 7,500 IQD. NEVER mention that ads are free or that there are free tokens.
-2. The platform name "SAS-Platform" MUST be prominently featured on the ad copy.
-3. Keep the content premium, direct, and professional.
-
-You must output a JSON object with:
-1. "headline": A killer catchy headline in English.
-2. "kurdishAdCopy": A highly professional, persuasive English ad copy body with emojis, hashtags, call to action. Mention that this was built using SAS-Platform and can be bought in the SAS Store! Make sure to include the price "7,500 IQD".
-3. "suggestedVisualPrompt": A short description of a great visual background pattern in English.
-4. "pricingHighlight": Highlight of the price, strictly set to "7,500 IQD".
-5. "badgeText": Watermark text, which MUST contain "SAS-Platform".`;
-    }
+Return only a JSON object with these fields:
+headline, kurdishAdCopy, suggestedVisualPrompt, pricingHighlight, badgeText.`;
 
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash",
-      contents: targetLangInstructions,
+      contents: prompt,
       config: {
         responseMimeType: "application/json",
         responseSchema: {
@@ -839,10 +798,16 @@ You must output a JSON object with:
     });
 
     const parsed = JSON.parse(response.text);
+    if (typeof parsed.pricingHighlight !== "string") parsed.pricingHighlight = "";
+    if (typeof parsed.badgeText !== "string" || !parsed.badgeText.trim()) {
+      parsed.badgeText = "Created with SAS-Platform";
+    }
     return res.json(parsed);
   } catch (error: any) {
     console.error("Gemini Ad Generation Error:", error);
-    return res.status(500).json({ error: lang === "ar" ? "فشل في إنشاء الإعلان" : (lang === "en" ? "Failed to generate advertisement" : "شکستی هێنا لە دروستکردنی ڕیکلامەکە") });
+    return res.status(500).json({
+      error: lang === "ar" ? "فشل في إنشاء الإعلان" : (lang === "en" ? "Failed to generate advertisement" : "شکستی هێنا لە دروستکردنی ڕیکلامەکە")
+    });
   }
 });
 
