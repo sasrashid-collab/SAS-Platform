@@ -22,6 +22,7 @@ import FinancialReports from "./components/FinancialReports";
 import AIStudioHub from "./components/AIStudioHub";
 import { useSasAuth } from "./hooks/useSasAuth";
 import { getSupabaseAccessToken } from "./lib/supabase";
+import { sasStorage, setSasStorageScope } from "./lib/userStorage";
 
 // Obfuscation helper functions for LocalStorage data protection ("وە کۆدەکانیش بشارەوە تا کەمتر بتوانن هاکیکەن")
 const safeStringify = (obj: any, indent: number = 2): string => {
@@ -90,6 +91,8 @@ export default function App() {
     refreshUser,
   } = useSasAuth();
   const userEmail = authUser?.email ?? "guest";
+  const [storageScopeId, setStorageScopeId] = useState<string | null>(null);
+  const storageScopeReady = !authLoading && storageScopeId === (authUser?.id ?? "guest");
 
   // --- Core Persistent States ---
   const [hasAgreedTerms, setHasAgreedTerms] = useState<boolean>(() => {
@@ -97,7 +100,7 @@ export default function App() {
   });
 
   const [activePlan, setActivePlan] = useState<ActivePlan>(() => {
-    const saved = localStorage.getItem("sas_active_plan");
+    const saved = sasStorage.getItem("sas_active_plan");
     if (saved) {
       const decoded = decodeSecureData(saved);
       if (decoded) return decoded;
@@ -126,7 +129,7 @@ export default function App() {
   const textAlignClass = isRtl ? "text-right" : "text-left";
 
   const [createdProducts, setCreatedProducts] = useState<DigitalProduct[]>(() => {
-    const saved = localStorage.getItem("sas_products");
+    const saved = sasStorage.getItem("sas_products");
     if (saved) {
       const decoded = decodeSecureData(saved);
       if (decoded) return decoded;
@@ -135,7 +138,7 @@ export default function App() {
   });
 
   const [generatedAds, setGeneratedAds] = useState<GeneratedAd[]>(() => {
-    const saved = localStorage.getItem("sas_ads");
+    const saved = sasStorage.getItem("sas_ads");
     if (saved) {
       const decoded = decodeSecureData(saved);
       if (decoded) return decoded;
@@ -144,7 +147,7 @@ export default function App() {
   });
 
   const [invoices, setInvoices] = useState<Invoice[]>(() => {
-    const saved = localStorage.getItem("sas_invoices");
+    const saved = sasStorage.getItem("sas_invoices");
     let initialInvoices: Invoice[] = [];
     if (saved) {
       const decoded = decodeSecureData(saved);
@@ -177,10 +180,10 @@ export default function App() {
   const [geminiApiKey, setGeminiApiKey] = useState<string>("");
   const [githubToken, setGithubToken] = useState<string>("");
   const [githubRepo, setGithubRepo] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
+    return sasStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
   });
   const [githubAutoSync, setGithubAutoSync] = useState<boolean>(() => {
-    return localStorage.getItem("sas_secure_github_autosync") === "true";
+    return sasStorage.getItem("sas_secure_github_autosync") === "true";
   });
 
   const [editMasterPin, setEditMasterPin] = useState<string>("");
@@ -200,7 +203,7 @@ export default function App() {
   const [isSyncingAllFiles, setIsSyncingAllFiles] = useState<boolean>(false);
   const [highlightTokenInput, setHighlightTokenInput] = useState<boolean>(false);
   const [lastPushedUrl, setLastPushedUrl] = useState<string>(() => {
-    return localStorage.getItem("sas_last_pushed_url") || "";
+    return sasStorage.getItem("sas_last_pushed_url") || "";
   });
 
   const handleGithubTokenChangeImmediate = (val: string) => {
@@ -212,9 +215,9 @@ export default function App() {
   const handleGithubRepoChangeImmediate = (val: string) => {
     const cleanVal = val.trim();
     if (cleanVal === "") {
-      localStorage.removeItem("sas_secure_github_repo");
+      sasStorage.removeItem("sas_secure_github_repo");
     } else {
-      localStorage.setItem("sas_secure_github_repo", cleanVal);
+      sasStorage.setItem("sas_secure_github_repo", cleanVal);
     }
     setGithubRepo(cleanVal);
     setEditGithubRepo(cleanVal);
@@ -234,11 +237,11 @@ export default function App() {
       localStorage.removeItem("sas_secure_github_repo");
       setGithubRepo("");
     } else {
-      localStorage.setItem("sas_secure_github_repo", editGithubRepo.trim());
+      sasStorage.setItem("sas_secure_github_repo", editGithubRepo.trim());
       setGithubRepo(editGithubRepo.trim());
     }
 
-    localStorage.setItem("sas_secure_github_autosync", editGithubAutoSync ? "true" : "false");
+    sasStorage.setItem("sas_secure_github_autosync", editGithubAutoSync ? "true" : "false");
     setGithubAutoSync(editGithubAutoSync);
 
     triggerNotification("PIN و کلیلەکان تەنها لە بیرگەی کاتی ئەم دانیشتنەدا دەمێنن؛ کۆگاکردنی پارێزراوی سێرڤەرییان هێشتا جێبەجێ نەکراوە.");
@@ -324,20 +327,14 @@ export default function App() {
     };
 
     try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith("sas_")) {
-          // Do not backup sensitive security tokens
-          if (["sas_secure_github_token", "sas_secure_master_pin", "sas_secure_api_key"].includes(key)) {
-            continue;
-          }
-          const rawValue = localStorage.getItem(key);
-          const decoded = decodeSecureData(rawValue);
-          manifestData.projectKeys[key] = {
-            raw: rawValue,
-            decoded: decoded || rawValue
-          };
-        }
+      for (const [key, rawValue] of sasStorage.entries()) {
+        // Secrets are never stored in this namespace; keep an explicit denylist as defense in depth.
+        if (["sas_secure_github_token", "sas_secure_master_pin", "sas_secure_api_key"].includes(key)) continue;
+        const decoded = decodeSecureData(rawValue);
+        manifestData.projectKeys[key] = {
+          raw: rawValue,
+          decoded: decoded || rawValue
+        };
       }
     } catch (err) {
       console.error("Error generating manifest:", err);
@@ -367,13 +364,13 @@ export default function App() {
       if (res.ok && resData.success) {
         triggerNotification(`بۆلت؟ نا، ئێمە زۆر باشترین! مانیفێستی داتاکانی لۆکاڵ بە سەرکەوتوویی دروستکرا و تەواوی پڕۆژەکە ڕەوانەی کۆگای ${githubRepo || "SAS-Platform"} کرا! 🚀`);
         if (resData.repoUrl) {
-          localStorage.setItem("sas_last_pushed_url", resData.repoUrl);
+          sasStorage.setItem("sas_last_pushed_url", resData.repoUrl);
           setLastPushedUrl(resData.repoUrl);
         }
         if (!githubRepo) {
           const urlParts = resData.repoUrl.split("/");
           const calculatedRepo = `${urlParts[urlParts.length - 2]}/${urlParts[urlParts.length - 1]}`;
-          localStorage.setItem("sas_secure_github_repo", calculatedRepo);
+          sasStorage.setItem("sas_secure_github_repo", calculatedRepo);
           setGithubRepo(calculatedRepo);
           setEditGithubRepo(calculatedRepo);
         }
@@ -456,8 +453,21 @@ export default function App() {
     setIsUnlocked(true);
   }, [authUser?.id]);
 
+  // Switch local data to the authenticated account only after Supabase has resolved its session.
+  useEffect(() => {
+    if (authLoading) return;
+    const nextScope = authUser?.id ?? null;
+    const shouldReload = setSasStorageScope(nextScope, isOwner);
+    if (shouldReload) {
+      window.location.reload();
+      return;
+    }
+    setStorageScopeId(nextScope ?? "guest");
+  }, [authLoading, authUser?.id, isOwner]);
+
   // Sync Active Plan dynamically based on Owner status
   useEffect(() => {
+    if (!storageScopeReady) return;
     if (isOwner) {
       const ownerPlan: ActivePlan = {
         planId: "owner_unlimited",
@@ -473,7 +483,7 @@ export default function App() {
       };
       setActivePlan(ownerPlan);
     } else {
-      const saved = localStorage.getItem("sas_active_plan");
+      const saved = sasStorage.getItem("sas_active_plan");
       if (saved) {
         try {
           const decoded = decodeSecureData(saved);
@@ -543,51 +553,48 @@ export default function App() {
   }, [hasAgreedTerms]);
 
   useEffect(() => {
-    localStorage.setItem("sas_active_plan", encodeSecureData(activePlan));
-  }, [activePlan]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_active_plan", encodeSecureData(activePlan));
+  }, [activePlan, storageScopeReady]);
 
   useEffect(() => {
-    localStorage.setItem("sas_products", encodeSecureData(createdProducts));
-  }, [createdProducts]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_products", encodeSecureData(createdProducts));
+  }, [createdProducts, storageScopeReady]);
 
   useEffect(() => {
-    localStorage.setItem("sas_ads", encodeSecureData(generatedAds));
-  }, [generatedAds]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_ads", encodeSecureData(generatedAds));
+  }, [generatedAds, storageScopeReady]);
 
   useEffect(() => {
-    localStorage.setItem("sas_invoices", encodeSecureData(invoices));
-  }, [invoices]);
+    if (!storageScopeReady) return;
+    sasStorage.setItem("sas_invoices", encodeSecureData(invoices));
+  }, [invoices, storageScopeReady]);
 
   useEffect(() => {
+    if (!storageScopeReady) return;
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "sas_invoices") {
+      if (e.key === sasStorage.storageKey("sas_invoices")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded && Array.isArray(decoded)) {
-          setInvoices(decoded);
-        }
+        if (decoded && Array.isArray(decoded)) setInvoices(decoded);
       }
-      if (e.key === "sas_active_plan") {
+      if (e.key === sasStorage.storageKey("sas_active_plan")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded) {
-          setActivePlan(decoded);
-        }
+        if (decoded) setActivePlan(decoded);
       }
-      if (e.key === "sas_products") {
+      if (e.key === sasStorage.storageKey("sas_products")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded && Array.isArray(decoded)) {
-          setCreatedProducts(decoded);
-        }
+        if (decoded && Array.isArray(decoded)) setCreatedProducts(decoded);
       }
-      if (e.key === "sas_ads") {
+      if (e.key === sasStorage.storageKey("sas_ads")) {
         const decoded = decodeSecureData(e.newValue);
-        if (decoded && Array.isArray(decoded)) {
-          setGeneratedAds(decoded);
-        }
+        if (decoded && Array.isArray(decoded)) setGeneratedAds(decoded);
       }
     };
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
+  }, [storageScopeReady]);
 
   // Alert handler
   const triggerNotification = (msg: string) => {
@@ -878,6 +885,14 @@ export default function App() {
     triggerNotification("١,٠٠٠,٠٠٠ تۆکنی نوێ بە سەرکەوتوویی بۆ هەژمارەکەت زیادکرا! ئێستا دەتوانیت بۆ بەشداربوان بەکاری بهێنیت.");
     triggerAutoSyncIfEnabled(createdProducts, generatedAds, nextPlan);
   };
+
+  if (!storageScopeReady) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-300 text-sm">
+        {lang === "en" ? "Preparing your secure account space..." : (lang === "ar" ? "جارٍ تجهيز مساحة حسابك الآمنة..." : "ئامادەکردنی شوێنی پارێزراوی هەژمارەکەت...")}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none relative pb-12 overflow-x-hidden">
