@@ -25,7 +25,6 @@ export default function Billing({
   const [activeCreatedInvoice, setActiveCreatedInvoice] = useState<Invoice | null>(null);
   const [selectedQrInvoice, setSelectedQrInvoice] = useState<Invoice | null>(null);
   const [showPdfInvoice, setShowPdfInvoice] = useState<Invoice | null>(null);
-  const [justAttached, setJustAttached] = useState(false);
   
   // Receipt file upload states
   const [uploadedReceipt, setUploadedReceipt] = useState<string | null>(null);
@@ -45,14 +44,14 @@ export default function Billing({
     if (!selectedPlan) return;
 
     const newInvoice: Invoice = {
-      id: "SAS-INV-" + Math.floor(1000 + Math.random() * 9000),
+      id: "SAS-INV-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
       planId: selectedPlan.id,
       planName: selectedPlan.name,
       amount: selectedPlan.price,
       paymentMethod: paymentMethod,
       status: "pending",
       invoiceDate: new Date().toLocaleDateString("ku-IQ") + " " + new Date().toLocaleTimeString("ku-IQ", { hour: "2-digit", minute: "2-digit" }),
-      transactionId: "TXN-" + Math.random().toString(36).substring(2, 10).toUpperCase(),
+      transactionId: "",
       userEmail: userEmail,
       whatsappSent: false,
       receiptScreenshot: uploadedReceipt || undefined
@@ -108,146 +107,6 @@ export default function Billing({
     const updatedInvoice = { ...activeCreatedInvoice, whatsappSent: true };
     onSendInvoiceToWhatsApp(updatedInvoice);
     setActiveCreatedInvoice(updatedInvoice);
-  };
-
-  const handleDownloadMockPdf = (inv: Invoice) => {
-    const pdfContent = `%PDF-1.4
-%
-1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-2 0 obj
-<< /Type /Pages /Kids [ 3 0 R ] /Count 1 >>
-endobj
-3 0 obj
-<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /MediaBox [ 0 0 595.27 841.89 ] /Contents 4 0 R >>
-endobj
-4 0 obj
-<< /Length 500 >>
-stream
-BT
-/F1 18 Tf
-50 800 Td
-(SAS PLATFORM OFFICIAL TRANSACTION RECEIPT) Tj
-/F1 12 Tf
-0 -30 Td
-(Invoice ID: ${inv.id}) Tj
-0 -20 Td
-(Date: ${inv.invoiceDate}) Tj
-0 -20 Td
-(User Account: ${inv.userEmail}) Tj
-0 -20 Td
-(Service Plan: ${inv.planName}) Tj
-0 -20 Td
-(Amount: ${inv.amount.toLocaleString("en-US")} IQD) Tj
-0 -20 Td
-(Payment Method Proxy: ${inv.paymentMethod}) Tj
-0 -20 Td
-(Verification ID: ${inv.transactionId}) Tj
-0 -40 Td
-(STAMP: SAS PLATFORM - CO. - ERBIL HEADQUARTERS) Tj
-0 -20 Td
-(STATUS: PENDING MANAGER APPROVAL) Tj
-0 -30 Td
-(Thank you for choosing SAS No-Code Platform!) Tj
-ET
-endstream
-endobj
-xref
-0 5
-0000000000 65535 f 
-0000000018 00000 n 
-0000000067 00000 n 
-0000000122 00000 n 
-0000000281 00000 n 
-trailer
-<< /Size 5 /Root 1 0 R >>
-startxref
-850
-%%EOF`;
-
-    const blob = new Blob([pdfContent], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `SAS-Receipt-${inv.id}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
-  const handleAutoAttachScreenshot = (inv: Invoice) => {
-    const svgString = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
-        <rect width="600" height="800" fill="#ffffff"/>
-        <rect x="20" y="20" width="560" height="760" rx="15" fill="#fafafa" stroke="#e2e8f0" stroke-width="2"/>
-        
-        <text x="300" y="60" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#0f172a" text-anchor="middle">SAS PLATFORM CO.</text>
-        <text x="300" y="85" font-family="system-ui, sans-serif" font-size="11" fill="#64748b" text-anchor="middle">Erbil, Kurdistan Region, Iraq • support@sasplatform.com</text>
-        
-        <line x1="40" y1="110" x2="560" y2="110" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
-        
-        <text x="300" y="145" font-family="system-ui, sans-serif" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">OFFICIAL TRANSACTION RECEIPT / پسوولەی فەرمی</text>
-        
-        <rect x="40" y="170" width="520" height="150" rx="8" fill="#ffffff" stroke="#f1f5f9" stroke-width="1"/>
-        
-        <text x="60" y="200" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">Invoice ID:</text>
-        <text x="200" y="200" font-family="monospace" font-size="12" font-weight="bold" fill="#0f172a">${inv.id}</text>
-        
-        <text x="60" y="230" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">Date &amp; Time:</text>
-        <text x="200" y="230" font-family="system-ui, sans-serif" font-size="12" fill="#0f172a">${inv.invoiceDate}</text>
-        
-        <text x="60" y="260" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">User Account:</text>
-        <text x="200" y="260" font-family="monospace" font-size="12" fill="#0f172a">${inv.userEmail}</text>
-
-        <text x="60" y="290" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">Payment Method:</text>
-        <text x="200" y="290" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#d97706">${inv.paymentMethod} Payment Proxy</text>
-
-        <line x1="40" y1="340" x2="560" y2="340" stroke="#cbd5e1" stroke-width="1"/>
-        
-        <text x="60" y="375" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">ITEM DESCRIPTION</text>
-        <text x="400" y="375" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="end">QTY</text>
-        <text x="540" y="375" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="end">TOTAL (IQD)</text>
-        
-        <line x1="40" y1="390" x2="560" y2="390" stroke="#e2e8f0" stroke-width="1"/>
-        
-        <text x="60" y="415" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#1e293b">SAS No-Code Platform - ${inv.planName}</text>
-        <text x="400" y="415" font-family="monospace" font-size="12" fill="#334155" text-anchor="end">1</text>
-        <text x="540" y="415" font-family="monospace" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="end">${inv.amount.toLocaleString()} IQD</text>
-        
-        <line x1="40" y1="440" x2="560" y2="440" stroke="#e2e8f0" stroke-width="1"/>
-        
-        <text x="350" y="480" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#475569">GRAND TOTAL:</text>
-        <text x="540" y="480" font-family="monospace" font-size="18" font-weight="900" fill="#059669" text-anchor="end">${inv.amount.toLocaleString()} IQD</text>
-        
-        <rect x="40" y="520" width="520" height="50" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-        <text x="60" y="550" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#64748b">Verification Transaction Hash ID:</text>
-        <text x="250" y="550" font-family="monospace" font-size="12" font-weight="bold" fill="#1e293b">${inv.transactionId}</text>
-        
-        <circle cx="150" cy="670" r="45" fill="none" stroke="#dc2626" stroke-width="3" stroke-opacity="0.75" stroke-dasharray="5 2"/>
-        <text x="150" y="665" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#dc2626" fill-opacity="0.75" text-anchor="middle">SAS PLATFORM</text>
-        <text x="150" y="682" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#dc2626" fill-opacity="0.75" text-anchor="middle">OFFICIAL SECURE</text>
-        <text x="150" y="695" font-family="system-ui, sans-serif" font-size="8" fill="#dc2626" fill-opacity="0.75" text-anchor="middle">APPROVED proxy</text>
-
-        <text x="450" y="660" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#475569" text-anchor="middle">Billing Manager</text>
-        <path d="M 400 700 Q 420 670 450 680 T 500 675" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
-        <text x="450" y="715" font-family="system-ui, sans-serif" font-size="10" fill="#64748b" text-anchor="middle">Authorized Signature</text>
-
-        <rect x="230" y="730" width="140" height="30" rx="2" fill="#0f172a"/>
-        <text x="300" y="775" font-family="monospace" font-size="9" fill="#94a3b8" text-anchor="middle">${inv.id}</text>
-      </svg>
-    `;
-
-    const base64Svg = btoa(unescape(encodeURIComponent(svgString)));
-    const dataUrl = `data:image/svg+xml;base64,${base64Svg}`;
-    
-    setUploadedReceipt(dataUrl);
-    setReceiptFileName(`SAS_AUTO_PROOF_${inv.id}.png`);
-    setJustAttached(true);
-    setTimeout(() => {
-      setJustAttached(false);
-    }, 4000);
   };
 
   return (
@@ -516,7 +375,7 @@ startxref
                         <span className="text-emerald-400 font-black">{selectedQrInvoice.amount.toLocaleString("ku-IQ")} دینار</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500">کۆدی کارلێک (Transaction ID):</span>
+                        <span className="text-slate-500">ناسنامەی داواکاری (Invoice ID):</span>
                         <span className="text-slate-400 font-bold text-[9px] truncate max-w-[130px]">{selectedQrInvoice.transactionId}</span>
                       </div>
                       <div className="flex justify-between items-center">
@@ -838,7 +697,7 @@ startxref
                           referrerPolicy="no-referrer"
                         />
                         <span className="text-[8px] text-slate-400 font-extrabold font-mono tracking-wider">
-                          {activeCreatedInvoice.paymentMethod === "FIB" ? "FIB OFFICIAL" : "FASTPAY VERIFIED"}
+                          {activeCreatedInvoice.paymentMethod}
                         </span>
                       </div>
                     </div>
@@ -927,46 +786,12 @@ startxref
                 <div className="flex items-center gap-2">
                   <FileText className="text-amber-500 animate-pulse" size={18} />
                   <div>
-                    <h4 className="text-sm font-black text-white">ئامرازی دروستکەر و بینەری PDFی فەرمی</h4>
-                    <p className="text-[10px] text-slate-400 mt-0.5">پسوولەی ئەلیکترۆنی پاراستنی مافی بەشداربووان</p>
+                    <h4 className="text-sm font-black text-white">پیشاندانی داواکاری پارەدان</h4>
+                    <p className="text-[10px] text-amber-300 mt-0.5">ئەم بەڵگەیە داواکاری پارەدانە؛ پسوولەی پارەدانی پشتڕاستکراو نییە.</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  {/* Auto-attach action */}
-                  <button
-                    type="button"
-                    onClick={() => handleAutoAttachScreenshot(showPdfInvoice)}
-                    className={`px-3 py-2 rounded-xl text-xs font-black transition-all duration-300 flex items-center gap-1.5 cursor-pointer ${
-                      justAttached
-                        ? "bg-emerald-500 text-slate-950 font-bold scale-105 shadow-lg shadow-emerald-500/20 animate-bounce"
-                        : "bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-white border border-slate-700/60"
-                    }`}
-                  >
-                    {justAttached ? (
-                      <>
-                        <CheckCircle size={13} />
-                        <span>پسوولە پاشکۆکرا!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Paperclip size={13} />
-                        <span>پاشکۆکردنی خۆکار (Auto-Attach)</span>
-                      </>
-                    )}
-                  </button>
-
-                  {/* Download PDF action */}
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadMockPdf(showPdfInvoice)}
-                    className="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 border border-slate-700/60 cursor-pointer active:scale-95"
-                    title="داگرتنی فایلی PDFی ڕاستەقینە"
-                  >
-                    <FileDown size={13} />
-                    <span>داگرتنی PDF</span>
-                  </button>
-
                   {/* Print action */}
                   <button
                     type="button"
@@ -983,7 +808,6 @@ startxref
                     type="button"
                     onClick={() => {
                       setShowPdfInvoice(null);
-                      setJustAttached(false);
                     }}
                     className="p-2 bg-slate-800 hover:bg-rose-500 text-slate-400 hover:text-white rounded-xl transition cursor-pointer"
                   >
@@ -995,44 +819,24 @@ startxref
               {/* PDF Document Container Section */}
               <div className="p-5 md:p-8 overflow-y-auto flex-1 custom-scrollbar bg-slate-950/40">
                 
-                {justAttached && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-3 rounded-2xl text-[11px] font-black mb-4 text-center flex items-center justify-center gap-1.5"
-                  >
-                    <CheckCircle size={14} />
-                    <span>وێنەی سەلمێنەری ئەم پسوولەیە بە سەرکەوتوویی پاشکۆکرا بۆ فۆرمی ناردن! ئێستا دەتوانیت فۆرمەکە ڕاستەوخۆ بنێریت.</span>
-                  </motion.div>
-                )}
-
                 <div className="bg-white text-slate-950 p-6 md:p-8 rounded-2xl shadow-xl max-w-xl mx-auto border border-slate-200 text-right space-y-6 relative overflow-hidden font-sans">
                   {/* Watermark Logo */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03] select-none">
                     <div className="text-[120px] font-black rotate-12 uppercase tracking-widest text-slate-950">SAS</div>
                   </div>
 
-                  {/* Official Stamp */}
-                  <div className="absolute bottom-8 left-8 border-4 border-emerald-600/60 border-double text-emerald-600/70 rounded-full w-24 h-24 flex flex-col items-center justify-center rotate-[-12deg] font-sans font-black tracking-tighter select-none pointer-events-none scale-90">
-                    <span className="text-[9px]">SAS PLATFORM</span>
-                    <span className="text-[11px] border-y border-emerald-600/50 my-0.5 px-1">BILLING</span>
-                    <span className="text-[8px]">OFFICIAL</span>
-                  </div>
-
                   {/* Header info */}
                   <div className="flex justify-between items-start border-b border-slate-200 pb-5">
                     <div className="space-y-1">
-                      <h2 className="text-lg font-black text-slate-900 tracking-tight">SAS PLATFORM CO.</h2>
+                      <h2 className="text-lg font-black text-slate-900 tracking-tight">SAS Platform — Payment Request</h2>
                       <p className="text-[10px] text-slate-500 leading-normal font-medium">
-                        پلاتفۆرمی فەرمی ساس بۆ بەرهەمهێنانی نەرمەکاڵا و یاری ٣ ڕەهەندی<br />
-                        ناونیشان: عێراق، هەرێمی کوردستان، هەولێر، جادەی گەشەپێدان<br />
-                        پەیوەندی: support@sasplatform.com
+                        داواکاری پارەدان بۆ پلانی هەڵبژێردراو.<br />
+                        ئەم بەڵگەیە پسوولەی بانکی یان پشتڕاستکردنەوەی پارەدان نییە.
                       </p>
                     </div>
                     <div className="text-left space-y-1">
                       <span className="bg-slate-100 text-slate-800 text-[9px] font-black px-3 py-1 rounded-full border border-slate-200 tracking-wider">
-                        RECEIPT / پسوولە
+                        PAYMENT REQUEST / داواکاری پارەدان
                       </span>
                       <p className="text-[10px] text-slate-400 font-mono pt-1">ID: {showPdfInvoice.id}</p>
                     </div>
@@ -1045,16 +849,16 @@ startxref
                       <span className="font-bold text-slate-850 font-mono block truncate">{showPdfInvoice.userEmail}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[9px] font-bold">بەرواری پسوولە:</span>
+                      <span className="text-slate-400 block text-[9px] font-bold">بەرواری داواکاری:</span>
                       <span className="font-semibold text-slate-800">{showPdfInvoice.invoiceDate}</span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">شێوازی پارەدان (Payment):</span>
-                      <span className="font-black text-amber-600">{showPdfInvoice.paymentMethod} Proxy Gateway</span>
+                      <span className="font-black text-amber-600">{showPdfInvoice.paymentMethod}</span>
                     </div>
                     <div>
                       <span className="text-slate-400 block text-[9px] font-bold">کۆدی کارلێک (Transaction ID):</span>
-                      <span className="font-mono text-slate-500 font-bold block truncate">{showPdfInvoice.transactionId}</span>
+                      <span className="font-mono text-slate-500 font-bold block truncate">{showPdfInvoice.id}</span>
                     </div>
                   </div>
 
@@ -1068,7 +872,7 @@ startxref
 
                     <div className="grid grid-cols-12 text-xs font-bold text-slate-800 py-2 border-b border-slate-100">
                       <div className="col-span-6 text-right">
-                        <span>پاکێجی فەرمی بەشداری: {showPdfInvoice.planName}</span>
+                        <span>پلانی هەڵبژێردراو: {showPdfInvoice.planName}</span>
                         <span className="text-[9px] text-slate-400 block font-normal mt-0.5">چالاککردنی سەرجەم خزمەتگوزارییەکانی دروستکردنی پڕۆژە بێ کۆد</span>
                       </div>
                       <div className="col-span-2 text-center font-mono">1</div>
@@ -1094,28 +898,9 @@ startxref
                     </div>
                   </div>
 
-                  {/* Signature Section */}
-                  <div className="pt-6 border-t border-slate-100 flex justify-between items-end">
-                    <div className="space-y-1 max-w-[280px]">
-                      <span className="text-[9px] font-black text-slate-400 uppercase block">ڕێنمایی فەرمی:</span>
-                      <p className="text-[8.5px] text-slate-500 leading-relaxed font-medium">
-                        ئەم پسوولەیە وەک مۆری دڵنیایی و سەلماندنی فەرمی پارەدان بەکاردێت. تکایە پاشکۆی بکە و بیبنێرە بۆ واتسئاپ تا ڕاستەوخۆ لەلایەن ئادمینەوە پەسەند بکرێت.
-                      </p>
-                    </div>
-                    <div className="text-left font-sans pr-2">
-                      <span className="text-[10px] text-slate-400 block font-bold">واژووی دەسەڵاتدار</span>
-                      <div className="h-10 w-28 flex items-center justify-center opacity-80 select-none">
-                        <svg className="w-full h-full stroke-blue-600" viewBox="0 0 100 40" fill="none">
-                          <path d="M10,30 Q30,10 50,25 T90,20" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                      </div>
-                      <span className="text-[9px] text-slate-500 font-bold block">مودیری بەشی دارایی (Billing)</span>
-                    </div>
-                  </div>
-
-                  {/* Scannable Barcode representation & status bar */}
+                  {/* Invoice reference and pending-payment status */}
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-150 flex items-center justify-between text-[10px]">
-                    <div className="font-mono text-slate-400">Barcode Verification: {showPdfInvoice.id}</div>
+                    <div className="font-mono text-slate-400">Invoice reference: {showPdfInvoice.id}</div>
                     <div className="font-bold text-amber-600 flex items-center gap-1">
                       <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                       <span>چاوەڕێی پەسەندکردنی بەڕێوەبەر</span>
@@ -1126,12 +911,12 @@ startxref
 
               {/* Bottom bar */}
               <div className="bg-slate-950 p-4 border-t border-slate-800 text-center text-xs shrink-0 flex items-center justify-between">
-                <span className="text-slate-500 text-[10px]">سیستەمی فەرمی حیساباتی SAS - هەموو مافێک پارێزراوە</span>
+                <span className="text-slate-500 text-[10px]">پێشنیاری پارەدان — پسوولەی فەرمی نییە</span>
                 <button
                   type="button"
                   onClick={() => {
                     setShowPdfInvoice(null);
-                    setJustAttached(false);
+
                   }}
                   className="bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer active:scale-95"
                 >
