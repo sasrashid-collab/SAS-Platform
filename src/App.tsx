@@ -171,17 +171,10 @@ export default function App() {
   });
 
   // --- Secure Protection States ---
-  const [masterPin, setMasterPin] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_master_pin") || "";
-  });
-  
-  const [geminiApiKey, setGeminiApiKey] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_api_key") || "";
-  });
-
-  const [githubToken, setGithubToken] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_token") || "";
-  });
+  // Sensitive credentials are memory-only until a server-side settings service is implemented.
+  const [masterPin, setMasterPin] = useState<string>("");
+  const [geminiApiKey, setGeminiApiKey] = useState<string>("");
+  const [githubToken, setGithubToken] = useState<string>("");
   const [githubRepo, setGithubRepo] = useState<string>(() => {
     return localStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
   });
@@ -189,15 +182,9 @@ export default function App() {
     return localStorage.getItem("sas_secure_github_autosync") === "true";
   });
 
-  const [editMasterPin, setEditMasterPin] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_master_pin") || "";
-  });
-  const [editGeminiKey, setEditGeminiKey] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_api_key") || "";
-  });
-  const [editGithubToken, setEditGithubToken] = useState<string>(() => {
-    return localStorage.getItem("sas_secure_github_token") || "";
-  });
+  const [editMasterPin, setEditMasterPin] = useState<string>("");
+  const [editGeminiKey, setEditGeminiKey] = useState<string>("");
+  const [editGithubToken, setEditGithubToken] = useState<string>("");
   const [editGithubRepo, setEditGithubRepo] = useState<string>(() => {
     return localStorage.getItem("sas_secure_github_repo") || "sasrashid-collab/SAS-Platform";
   });
@@ -217,11 +204,6 @@ export default function App() {
 
   const handleGithubTokenChangeImmediate = (val: string) => {
     const cleanVal = val.trim();
-    if (cleanVal === "") {
-      localStorage.removeItem("sas_secure_github_token");
-    } else {
-      localStorage.setItem("sas_secure_github_token", cleanVal);
-    }
     setGithubToken(cleanVal);
     setEditGithubToken(cleanVal);
   };
@@ -243,29 +225,9 @@ export default function App() {
       return;
     }
     
-    if (editMasterPin.trim() === "") {
-      localStorage.removeItem("sas_secure_master_pin");
-      setMasterPin("");
-    } else {
-      localStorage.setItem("sas_secure_master_pin", editMasterPin.trim());
-      setMasterPin(editMasterPin.trim());
-    }
-
-    if (editGeminiKey.trim() === "") {
-      localStorage.removeItem("sas_secure_api_key");
-      setGeminiApiKey("");
-    } else {
-      localStorage.setItem("sas_secure_api_key", editGeminiKey.trim());
-      setGeminiApiKey(editGeminiKey.trim());
-    }
-
-    if (editGithubToken.trim() === "") {
-      localStorage.removeItem("sas_secure_github_token");
-      setGithubToken("");
-    } else {
-      localStorage.setItem("sas_secure_github_token", editGithubToken.trim());
-      setGithubToken(editGithubToken.trim());
-    }
+    setMasterPin(editMasterPin.trim());
+    setGeminiApiKey(editGeminiKey.trim());
+    setGithubToken(editGithubToken.trim());
 
     if (editGithubRepo.trim() === "") {
       localStorage.removeItem("sas_secure_github_repo");
@@ -278,7 +240,7 @@ export default function App() {
     localStorage.setItem("sas_secure_github_autosync", editGithubAutoSync ? "true" : "false");
     setGithubAutoSync(editGithubAutoSync);
 
-    triggerNotification("ڕێکخستنەکانی ئەمنی و کلیلەکان بە سەرکەوتوویی پاشەکەوت کران!");
+    triggerNotification("PIN و کلیلەکان تەنها لە بیرگەی کاتی ئەم دانیشتنەدا دەمێنن؛ کۆگاکردنی پارێزراوی سێرڤەرییان هێشتا جێبەجێ نەکراوە.");
   };
 
   const syncToGitHub = async (latestProducts?: DigitalProduct[], latestAds?: GeneratedAd[], latestActivePlan?: ActivePlan) => {
@@ -328,8 +290,8 @@ export default function App() {
   };
 
   const triggerAutoSyncIfEnabled = (latestProducts?: DigitalProduct[], latestAds?: GeneratedAd[], latestActivePlan?: ActivePlan) => {
-    const hasGitHubConfig = localStorage.getItem("sas_secure_github_token") && localStorage.getItem("sas_secure_github_repo");
-    if (localStorage.getItem("sas_secure_github_autosync") === "true" && hasGitHubConfig) {
+    const hasGitHubConfig = Boolean(githubToken && githubRepo);
+    if (githubAutoSync && hasGitHubConfig) {
       syncToGitHub(latestProducts, latestAds, latestActivePlan);
     }
   };
@@ -358,7 +320,7 @@ export default function App() {
         const key = localStorage.key(i);
         if (key && key.startsWith("sas_")) {
           // Do not backup sensitive security tokens
-          if (key === "sas_secure_github_token" || key === "sas_secure_master_pin") {
+          if (["sas_secure_github_token", "sas_secure_master_pin", "sas_secure_api_key"].includes(key)) {
             continue;
           }
           const rawValue = localStorage.getItem(key);
@@ -415,20 +377,14 @@ export default function App() {
     return new URLSearchParams(window.location.search).get("shareInvoice");
   });
 
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
-    const savedPin = localStorage.getItem("sas_secure_master_pin");
-    return !savedPin; // Unlocked if no PIN configured yet, else locked
-  });
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(true);
 
   const [pinInput, setPinInput] = useState<string>("");
   const [showPinInput, setShowPinInput] = useState<boolean>(false);
   const [unlockError, setUnlockError] = useState<string>("");
 
   const handleUnlockAttempt = () => {
-    const savedPin = localStorage.getItem("sas_secure_master_pin");
-    const savedKey = localStorage.getItem("sas_secure_api_key");
-    
-    if (pinInput === savedPin || (savedKey && pinInput === savedKey)) {
+    if (masterPin && pinInput === masterPin) {
       setIsUnlocked(true);
       setUnlockError("");
       setPinInput("");
@@ -461,6 +417,13 @@ export default function App() {
   const [justUpgradedPlanName, setJustUpgradedPlanName] = useState<string>("");
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [isPlatformUrlCopied, setIsPlatformUrlCopied] = useState<boolean>(false);
+
+  // Remove legacy browser-stored credentials; they are no longer trusted or restored.
+  useEffect(() => {
+    ["sas_secure_master_pin", "sas_secure_api_key", "sas_secure_github_token"].forEach((key) => {
+      localStorage.removeItem(key);
+    });
+  }, []);
 
   // Reset focus when tab changes
   useEffect(() => {
