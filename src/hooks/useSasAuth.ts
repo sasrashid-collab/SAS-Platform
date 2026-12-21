@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
@@ -12,14 +12,19 @@ type SignUpResult = AuthResult & {
   needsEmailConfirmation: boolean;
 };
 
+function normalizeRole(value: unknown): SasProfileRole {
+  return value === "owner" || value === "admin" ? value : "user";
+}
+
 export function useSasAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<SasProfileRole>("user");
   const [loading, setLoading] = useState(true);
-  const [configured] = useState(isSupabaseConfigured);
+  const authEpoch = useRef(0);
 
-  const loadProfileRole = useCallback(async (userId: string) => {
-    if (!supabase) return;
+  const fetchProfileRole = useCallback(async (userId: string): Promise<SasProfileRole> => {
+    if (!supabase) return "user";
+
     const { data, error } = await supabase
       .from("profiles")
       .select("role")
@@ -28,15 +33,14 @@ export function useSasAuth() {
 
     if (error) {
       console.error("Unable to load SAS profile role:", error.message);
-      setRole("user");
-      return;
+      return "user";
     }
 
-    const nextRole = data?.role;
-    setRole(nextRole === "owner" || nextRole === "admin" ? nextRole : "user");
+    return normalizeRole(data?.role);
   }, []);
 
   const refreshUser = useCallback(async () => {
+    const requestEpoch = ++authEpoch.current;
     if (!supabase) {
       setUser(null);
       setRole("user");
@@ -46,6 +50,9 @@ export function useSasAuth() {
 
     setLoading(true);
     const { data, error } = await supabase.auth.getUser();
+
+    if (requestEpoch !== authEpoch.current) return;
+
     if (error || !data.user) {
       setUser(null);
       setRole("user");
@@ -54,9 +61,12 @@ export function useSasAuth() {
     }
 
     setUser(data.user);
-    await loadProfileRole(data.user.id);
+    const nextRole = await fetchProfileRole(data.user.id);
+    if (requestEpoch !== authEpoch.current) return;
+
+    setRole(nextRole);
     setLoading(false);
-  }, [loadProfileRole]);
+  }, [fetchProfileRole]);
 
   useEffect(() => {
     if (!supabase) {
@@ -65,13 +75,13 @@ export function useSasAuth() {
     }
 
     let active = true;
-    void refreshUser();
-
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
 
+      const requestEpoch = ++authEpoch.current;
       const nextUser = session?.user ?? null;
       setUser(nextUser);
+
       if (!nextUser) {
         setRole("user");
         setLoading(false);
@@ -79,23 +89,29 @@ export function useSasAuth() {
       }
 
       setLoading(true);
-      // Defer the profile query until after the auth callback returns.
+      // Query the profile after the auth callback has returned.
       window.setTimeout(() => {
-        if (!active) return;
-        void loadProfileRole(nextUser.id).finally(() => {
-          if (active) setLoading(false);
+        if (!active || requestEpoch !== authEpoch.current) return;
+        void fetchProfileRole(nextUser.id).then((nextRole) => {
+          if (!active || requestEpoch !== authEpoch.current) return;
+          setRole(nextRole);
+          setLoading(false);
         });
       }, 0);
     });
 
+    void refreshUser();
+
     return () => {
       active = false;
+      authEpoch.current += 1;
       data.subscription.unsubscribe();
     };
-  }, [loadProfileRole, refreshUser]);
+  }, [fetchProfileRole, refreshUser]);
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { error: "Supabase is not configured." };
+
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
       password,
@@ -128,12 +144,13 @@ export function useSasAuth() {
 
   const signOut = useCallback(async (): Promise<AuthResult> => {
     if (!supabase) return { error: "Supabase is not configured." };
+
     const { error } = await supabase.auth.signOut();
     return { error: error?.message ?? null };
   }, []);
 
   return {
-    configured,
+    configured: isSupabaseConfigured,
     loading,
     user,
     role,
