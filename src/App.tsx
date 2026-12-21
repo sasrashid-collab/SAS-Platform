@@ -430,6 +430,17 @@ export default function App() {
     setFocusedSection(null);
   }, [activeTab]);
 
+  // Drop transient credentials whenever the authenticated account changes or signs out.
+  useEffect(() => {
+    setMasterPin("");
+    setGeminiApiKey("");
+    setGithubToken("");
+    setEditMasterPin("");
+    setEditGeminiKey("");
+    setEditGithubToken("");
+    setIsUnlocked(true);
+  }, [authUser?.id]);
+
   // Sync Active Plan dynamically based on Owner status
   useEffect(() => {
     if (isOwner) {
