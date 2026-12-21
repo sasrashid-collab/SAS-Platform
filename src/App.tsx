@@ -21,6 +21,7 @@ import AdminWhatsApp from "./components/AdminWhatsApp";
 import FinancialReports from "./components/FinancialReports";
 import AIStudioHub from "./components/AIStudioHub";
 import { useSasAuth } from "./hooks/useSasAuth";
+import { getSupabaseAccessToken } from "./lib/supabase";
 
 // Obfuscation helper functions for LocalStorage data protection ("وە کۆدەکانیش بشارەوە تا کەمتر بتوانن هاکیکەن")
 const safeStringify = (obj: any, indent: number = 2): string => {
@@ -254,6 +255,12 @@ export default function App() {
     triggerNotification(isAuto ? "هاوکاتکردنی خۆکارانە لەگەڵ گیتھەبدا دەستی پێکرد..." : "دەستکرا بە هاوکاتکردن و ناردنی داتاکان بۆ کۆگای گیتھەب...");
 
     try {
+      const accessToken = await getSupabaseAccessToken();
+      if (!accessToken) {
+        triggerNotification("تکایە بە هەژماری SAS بچۆ ژوورەوە پێش هاوکاتکردن.");
+        return;
+      }
+
       const dataToSync = {
         exportedAt: new Date().toISOString(),
         user: userEmail,
@@ -266,6 +273,7 @@ export default function App() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           token: githubToken,
@@ -336,10 +344,17 @@ export default function App() {
     }
 
     try {
+      const accessToken = await getSupabaseAccessToken();
+      if (!accessToken) {
+        triggerNotification("تکایە بە هەژماری خاوەن بچۆ ژوورەوە پێش ناردنی فایلەکانی پڕۆژە.");
+        return;
+      }
+
       const res = await fetch("/api/github/push-all-workspace-files", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           token: githubToken,
