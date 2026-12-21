@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type Request } from "express";
 import path from "path";
 import dotenv from "dotenv";
 import fs from "fs";
@@ -10,7 +10,91 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+type SasAuthContext = {
+  id: string;
+  email?: string;
+  role: "user" | "admin" | "owner";
+};
+
+async function getSasAuthContext(req: Request): Promise<SasAuthContext | null> {
+  const authorization = req.get("authorization") || "";
+  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+  if (!tokenMatch) return null;
+
+  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\\/+$/, "");
+  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!supabaseUrl || !publishableKey) {
+    throw new Error("Server-side Supabase authentication is not configured.");
+  }
+
+  const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: {
+      apikey: publishableKey,
+      Authorization: `Bearer ${tokenMatch[1]}`,
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!authResponse.ok) return null;
+  const user = await authResponse.json() as { id?: string; email?: string };
+  if (!user.id) return null;
+
+  const profileResponse = await fetch(
+    `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role`,
+    {
+      headers: {
+        apikey: publishableKey,
+        Authorization: `Bearer ${tokenMatch[1]}`,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(8000),
+    }
+  );
+
+  let role: SasAuthContext["role"] = "user";
+  if (profileResponse.ok) {
+    const profiles = await profileResponse.json() as Array<{ role?: string }>;
+    const profileRole = profiles[0]?.role;
+    if (profileRole === "owner" || profileRole === "admin") role = profileRole;
+  }
+
+  return { id: user.id, email: user.email, role };
+}
+
+const requireSasAuth = async (req: Request, res: express.Response, next: express.NextFunction) => {
+  try {
+    const authContext = await getSasAuthContext(req);
+    if (!authContext) {
+      return res.status(401).json({ error: "A valid SAS account session is required." });
+    }
+    res.locals.sasAuth = authContext;
+    return next();
+  } catch (error) {
+    console.error("SAS authentication check failed:", error);
+    return res.status(503).json({ error: "Authentication service is unavailable." });
+  }
+};
+
+const requireSasOwner = async (req: Request, res: express.Response, next: express.NextFunction) => {
+  try {
+    const authContext = await getSasAuthContext(req);
+    if (!authContext) {
+      return res.status(401).json({ error: "A valid SAS account session is required." });
+    }
+    if (authContext.role !== "owner") {
+      return res.status(403).json({ error: "Owner authorization is required for this action." });
+    }
+    res.locals.sasAuth = authContext;
+    return next();
+  } catch (error) {
+    console.error("SAS owner authorization check failed:", error);
+    return res.status(503).json({ error: "Authentication service is unavailable." });
+  }
+};
+
+app.disable("x-powered-by");
+app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "1mb" }));
 
 // Lazy-initialized Gemini client
 let aiClient: GoogleGenAI | null = null;
@@ -813,7 +897,7 @@ headline, kurdishAdCopy, suggestedVisualPrompt, pricingHighlight, badgeText.`;
 
 
 // API Route: Sync and Push data to GitHub repository
-app.post("/api/github/sync", async (req, res) => {
+app.post("/api/github/sync", requireSasAuth, async (req, res) => {
   const { token, repo, filePath, content } = req.body;
 
   if (!token || !repo || !content) {
@@ -919,7 +1003,7 @@ function getWorkspaceFiles(dirPath: string, arrayOfFiles: string[] = []): string
 }
 
 // API Route: Push all workspace files to a repository named SAS-Platform on GitHub
-app.post("/api/github/push-all-workspace-files", async (req, res) => {
+app.post("/api/github/push-all-workspace-files", requireSasOwner, async (req, res) => {
   const { token, repo } = req.body;
 
   if (!token) {
@@ -1144,7 +1228,6 @@ app.post("/api/github/push-all-workspace-files", async (req, res) => {
     let refMethod = "PATCH";
     let refBody: any = {
       sha: newCommitSha,
-      force: true
     };
 
     if (isInitialCommit) {
