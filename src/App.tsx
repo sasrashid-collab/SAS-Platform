@@ -96,7 +96,7 @@ export default function App() {
 
   // --- Core Persistent States ---
   const [hasAgreedTerms, setHasAgreedTerms] = useState<boolean>(() => {
-    return localStorage.getItem("sas_agreed") === "true";
+    return sasStorage.getItem("sas_agreed") === "true";
   });
 
   const [activePlan, setActivePlan] = useState<ActivePlan>(() => {
@@ -550,7 +550,7 @@ export default function App() {
 
   // Sync to localStorage
   useEffect(() => {
-    localStorage.setItem("sas_agreed", hasAgreedTerms ? "true" : "false");
+    sasStorage.setItem("sas_agreed", hasAgreedTerms ? "true" : "false");
   }, [hasAgreedTerms]);
 
   useEffect(() => {
