@@ -47,7 +47,7 @@ export interface TranslationDict {
 
 export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
   ku: {
-    appName: "SAS-Platform",
+    appName: "KurdKod Platform",
     noCodePlatform: "پلاتفۆرمی بێ کۆد",
     projectBudget: "بوودجەی پڕۆژەکان",
     adminWhatsApp: "واتسئاپی بەڕێوەبەر",
@@ -60,7 +60,7 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     lockPanel: "قفڵکردنی پانێڵ",
     welcomeToSas: "پلاتفۆرمی نەوەی نوێ (No-Code Generation)",
     sasSlogan: "بیرۆکەکەت بنووسە، پلاتفۆرم بۆت دروست دەکات!",
-    sasDesc: "SAS-Platform بزوێنەرێکی زیرەکی بێ وێنەیە بۆ دروستکردنی پڕۆژەی دیجیتاڵی بەبێ کۆد. کەمپینی ڕیکلامی هەرزان دروست بکە، تێکەڵ بە تیکتۆک و فەیسبووکی بکە، و ڕاستەوخۆ لە کۆگای فرۆشتنی SAS دا کڕیاران کۆبکەرەوە.",
+    sasDesc: "KurdKod Platform بزوێنەرێکی زیرەکی بێ وێنەیە بۆ دروستکردنی پڕۆژەی دیجیتاڵی بەبێ کۆد. کەمپینی ڕیکلامی هەرزان دروست بکە، تێکەڵ بە تیکتۆک و فەیسبووکی بکە، و ڕاستەوخۆ لە کۆگای فرۆشتنی KurdKod دا کڕیاران کۆبکەرەوە.",
     createProjectNow: "ئێستا پڕۆژەیەک دروست بکە",
     githubPublisher: "بڵاوکەرەوەی گیتھەب بە یەک کلیک 🚀 (GitHub One-Click Publisher)",
     githubPublisherDesc: "هاوڕێ و گەورەی هێژام، لێرەدا دەتوانیت بە تەواوی هاوشێوەی Bolt.com تەنها بە یەک دوگمە تەواوی فایلەکان و برانچەکانی پڕۆژەکەت ڕەوانەی گیتھەب بکەیت! هیچ هەنگاوێکی ئاڵۆزی ناوێت.",
@@ -93,7 +93,7 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     pendingInvoices: "پسوولە چاوەڕوانکراوەکان"
   },
   ar: {
-    appName: "SAS-Platform",
+    appName: "KurdKod Platform",
     noCodePlatform: "منصة بدون كود",
     projectBudget: "ميزانية المشاريع",
     adminWhatsApp: "واتساب المدير",
@@ -106,7 +106,7 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     lockPanel: "قفل اللوحة",
     welcomeToSas: "منصة الجيل الجديد (No-Code Generation)",
     sasSlogan: "اكتب فكرتك، المنصة ستصنعها لك!",
-    sasDesc: "منصة SAS هي محرك ذكي فريد من نوعه لإنشاء المشاريع الرقمية بدون كود. أنشئ حملات إعلانية رخيصة، واربطها بتيك توك وفيسبوك، واجمع المشترين مباشرة في متجر SAS.",
+    sasDesc: "منصة KurdKod هي محرك ذكي فريد من نوعه لإنشاء المشاريع الرقمية بدون كود. أنشئ حملات إعلانية رخيصة، واربطها بتيك توك وفيسبوك، واجمع المشترين مباشرة في متجر KurdKod.",
     createProjectNow: "أنشئ مشروعاً الآن",
     githubPublisher: "ناشر الغيت هاب بنقرة واحدة 🚀 (GitHub One-Click Publisher)",
     githubPublisherDesc: "صديقي العزيز، هنا يمكنك تماماً مثل Bolt.com إرسال جميع ملفات وفروع مشروعك إلى غيت هاب بنقرة زر واحدة! لا يتطلب الأمر خطوات معقدة.",
@@ -139,7 +139,7 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     pendingInvoices: "الفواتير المعلقة"
   },
   en: {
-    appName: "SAS-Platform",
+    appName: "KurdKod Platform",
     noCodePlatform: "No-Code Platform",
     projectBudget: "Project Budget",
     adminWhatsApp: "Admin WhatsApp",
@@ -152,7 +152,7 @@ export const TRANSLATIONS: Record<"ku" | "ar" | "en", TranslationDict> = {
     lockPanel: "Lock Panel",
     welcomeToSas: "Next-Gen Generation (No-Code)",
     sasSlogan: "Type your idea, the platform will build it for you!",
-    sasDesc: "SAS-Platform is a unique intelligent engine to create digital projects without code. Create affordable ad campaigns, integrate with TikTok and Facebook, and gather buyers directly in the SAS store.",
+    sasDesc: "KurdKod Platform is a unique intelligent engine to create digital projects without code. Create affordable ad campaigns, integrate with TikTok and Facebook, and gather buyers directly in the KurdKod store.",
     createProjectNow: "Create a Project Now",
     githubPublisher: "GitHub One-Click Publisher 🚀",
     githubPublisherDesc: "My esteemed friend, here you can just like Bolt.com deploy all your project files and branches to GitHub with a single button click! No complex steps required.",
