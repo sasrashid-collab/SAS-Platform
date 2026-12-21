@@ -640,7 +640,7 @@ export default function Billing({
                     {/* Invoice header */}
                     <div className="flex justify-between items-center border-b border-slate-200 pb-3">
                       <div>
-                        <div className="text-[10px] text-slate-400 font-bold uppercase">SAS No-Code Platform</div>
+                        <div className="text-[10px] text-slate-400 font-bold uppercase">KurdKod No-Code Platform</div>
                         <div className="text-sm font-black text-slate-900">{activeCreatedInvoice.id}</div>
                       </div>
                       <div className="bg-amber-100 text-amber-800 text-[9px] font-black px-2.5 py-1 rounded-full border border-amber-200 uppercase">
@@ -733,7 +733,7 @@ export default function Billing({
                           <span>فاتورەکەت ڕەوانەکرا بۆ بەڕێوەبەر!</span>
                         </div>
                         <p>
-                          فاتورەکەت نێردرا بۆ واتسئاپی فەرمی SAS. ئێستا، تکایە <span className="text-white font-black underline">مۆبایلی هاوشێوەکراوی بەڕێوەبەر لە لای چەپ / خوارەوەی داشبۆردەکە</span> بەکاربهێنە بۆ بینینی فاتورەکە و پەسەندکردنی (Approve) تا بەشداریەکەت ڕاستەوخۆ کارا بێت!
+                          فاتورەکەت نێردرا بۆ واتسئاپی فەرمی KurdKod. ئێستا، تکایە <span className="text-white font-black underline">مۆبایلی هاوشێوەکراوی بەڕێوەبەر لە لای چەپ / خوارەوەی داشبۆردەکە</span> بەکاربهێنە بۆ بینینی فاتورەکە و پەسەندکردنی (Approve) تا بەشداریەکەت ڕاستەوخۆ کارا بێت!
                         </p>
                       </div>
                     ) : (
@@ -748,7 +748,7 @@ export default function Billing({
                         className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 py-4 rounded-2xl font-black text-sm transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <Phone size={16} />
-                        <span>ناردنی فاتورە بۆ واتسئاپی SAS (ڕەزامەندی دەستی)</span>
+                        <span>ناردنی فاتورە بۆ واتسئاپی KurdKod (ڕەزامەندی دەستی)</span>
                       </button>
                     )}
 
@@ -822,13 +822,13 @@ export default function Billing({
                 <div className="bg-white text-slate-950 p-6 md:p-8 rounded-2xl shadow-xl max-w-xl mx-auto border border-slate-200 text-right space-y-6 relative overflow-hidden font-sans">
                   {/* Watermark Logo */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03] select-none">
-                    <div className="text-[120px] font-black rotate-12 uppercase tracking-widest text-slate-950">SAS</div>
+                    <div className="text-[120px] font-black rotate-12 uppercase tracking-widest text-slate-950">KurdKod</div>
                   </div>
 
                   {/* Header info */}
                   <div className="flex justify-between items-start border-b border-slate-200 pb-5">
                     <div className="space-y-1">
-                      <h2 className="text-lg font-black text-slate-900 tracking-tight">SAS Platform — Payment Request</h2>
+                      <h2 className="text-lg font-black text-slate-900 tracking-tight">KurdKod Platform — Payment Request</h2>
                       <p className="text-[10px] text-slate-500 leading-normal font-medium">
                         داواکاری پارەدان بۆ پلانی هەڵبژێردراو.<br />
                         ئەم بەڵگەیە پسوولەی بانکی یان پشتڕاستکردنەوەی پارەدان نییە.
