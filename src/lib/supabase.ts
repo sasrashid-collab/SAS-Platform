@@ -20,3 +20,23 @@ export const supabase = isSupabaseConfigured
       },
     })
   : null;
+
+/**
+ * Return the current authenticated user's access token for same-origin API calls.
+ * The server must validate this token with Supabase before authorizing any action.
+ */
+export async function getSupabaseAccessToken(): Promise<string | null> {
+  if (!supabase) return null;
+
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      console.error("Unable to read the Supabase session:", error.message);
+      return null;
+    }
+    return data.session?.access_token ?? null;
+  } catch (error) {
+    console.error("Unable to read the Supabase session:", error);
+    return null;
+  }
+}
