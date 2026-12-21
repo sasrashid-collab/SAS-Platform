@@ -1429,10 +1429,6 @@ export default function AdminWhatsApp({
                           </div>
                         </div>
 
-                            </div>
-                          </div>
-                        )}
-
                         {/* Expandable QR Image */}
                         <AnimatePresence>
                           {openQrId === inv.id && (
