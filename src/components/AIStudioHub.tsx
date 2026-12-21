@@ -222,7 +222,7 @@ export default function AIStudioHub({ lang, isOwner, userEmail }: AIStudioHubPro
         <div>
           <div className="flex items-center gap-2 justify-end">
             <h2 className="text-xl md:text-2xl font-black text-white">
-              {lang === "en" ? "SAS AI Studio Creator Suite" : (lang === "ar" ? "جناح أستوديو الذكاء الاصطناعي SAS" : "ستۆدیۆی بەرهەمهێنەری زیرەکی SAS")}
+              {lang === "en" ? "KurdKod AI Studio Creator Suite" : (lang === "ar" ? "جناح أستوديو الذكاء الاصطناعي KurdKod" : "ستۆدیۆی بەرهەمهێنەری زیرەکی KurdKod")}
             </h2>
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <Sparkles className="animate-pulse" size={20} />
