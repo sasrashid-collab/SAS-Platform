@@ -19,7 +19,7 @@ interface AdBuilderProps {
 const AD_TRANSLATIONS = {
   ku: {
     headerTitle: "بەشی دروستکردنی ڕیکلامی پرۆفیشناڵ (Pro Ad Maker)",
-    headerDesc: "بە هاوکاری ژیری دەستکرد، کەمپینی ڕیکلامی ناوازە دروست بکە بۆ تیکتۆک، ئینستاگرام، و فەیسبووک بە نرخێکی زۆر هەرزانتر لە بازاڕ دەرەوە (تەنها ٧,٥٠٠ دینار). ڕیکلامەکانمان بە نیشانەی ئاوی SAS-Platform و لینکی فرۆشتن لە کۆگاکەمان دەردەچن.",
+    headerDesc: "بە هاوکاری ژیری دەستکرد، کەمپینی ڕیکلامی ناوازە دروست بکە بۆ تیکتۆک، ئینستاگرام، و فەیسبووک بە نرخێکی زۆر هەرزانتر لە بازاڕ دەرەوە (تەنها ٧,٥٠٠ دینار). ڕیکلامەکانمان بە نیشانەی ئاوی KurdKod Platform و لینکی فرۆشتن لە کۆگاکەمان دەردەچن.",
     costLabel: "تێچووی هەر دیزاینێک",
     costVal: "٧,٥٠٠ IQD تەنها!",
     labelProduct: "١. بەرهەمی مەبەست بۆ ڕیکلامەکە دیاریبکە:",
@@ -36,7 +36,7 @@ const AD_TRANSLATIONS = {
     archiveTitle: "ئەرشیفی ڕیکلامە کڕدراوەکان",
     mockupTitle: "نمایشکەری ڕیکلامی مۆبایل",
     mockupDesc: "هێشتا هیچ دیزاینێکی کەمپینت دروست نەکردووە. پڕۆژەیەک لە لای چەپ هەڵبژێرە، جۆری سۆشیاڵ مێدیای دڵخواز دیاریبکە و دەستپێبکە!",
-    paymentTitle: "پەرداخی پارەدانی ڕیکلام (SAS Ad Payment)",
+    paymentTitle: "پەرداخی پارەدانی ڕیکلام (KurdKod Ad Payment)",
     paymentDesc: "تێچووی داڕشتن و بەرهەمهێنانی کەمپینی تەواو بۆ بەرهەمی دڵخواز تەنها ٧,٥٠٠ دینارە. تکایە دەروازەی فەرمی دڵخوازت دیاریبکە:",
     payBtnText: "بدە",
     payingText: "پێداچوونەوەی تەلەفۆن...",
@@ -46,7 +46,7 @@ const AD_TRANSLATIONS = {
     invoiceError: "کێشەیەک لە کاتی داواکردنی پسوولەکەدا ڕوویدا. تکایە دووبارە هەوڵ بدەوە.",
     btnPublish: "بڵاوکردنەوە لە کۆگا",
     btnPublished: "بڵاوکرایەوە",
-    publishedSuccess: "بە سەرکەوتوویی بەرهەمەکە و ڕیکلامەکەت لە کۆگای فرۆشتنی SAS بڵاوکرایەوە بۆ کڕیاران!",
+    publishedSuccess: "بە سەرکەوتوویی بەرهەمەکە و ڕیکلامەکەت لە کۆگای فرۆشتنی KurdKod بڵاوکرایەوە بۆ کڕیاران!",
     btnDownload: "داگرتن",
     btnShare: "هاوبەشیکردن",
     activeLabel: "ڕیکلامی کارا",
@@ -55,7 +55,7 @@ const AD_TRANSLATIONS = {
   },
   ar: {
     headerTitle: "صانع الإعلانات الاحترافي (Pro Ad Maker)",
-    headerDesc: "بالتعاون مع الذكاء الاصطناعي، صمم حملات إعلانية مذهلة لتيك توك وإنستغرام وفيسبوك بأسعار لا تقبل المنافسة (٧,٥٠٠ د.ع فقط). تصدر الإعلانات مع العلامة المائية لـ SAS-Platform ورابط الشراء المباشر من متجرنا.",
+    headerDesc: "بالتعاون مع الذكاء الاصطناعي، صمم حملات إعلانية مذهلة لتيك توك وإنستغرام وفيسبوك بأسعار لا تقبل المنافسة (٧,٥٠٠ د.ع فقط). تصدر الإعلانات مع العلامة المائية لـ KurdKod Platform ورابط الشراء المباشر من متجرنا.",
     costLabel: "تكلفة كل تصميم",
     costVal: "٧,٥٠٠ د.ع فقط!",
     labelProduct: "١. اختر المنتج الرقمي المستهدف للإعلان:",
@@ -72,7 +72,7 @@ const AD_TRANSLATIONS = {
     archiveTitle: "أرشيف الحملات المشتراة",
     mockupTitle: "معاينة الإعلان على الهاتف",
     mockupDesc: "لم تقم بإنشاء أي حملة إعلانية للمعاينة حتى الآن. اختر مشروعاً من القائمة الجانبية وحدد المنصة المفضلة للبدء!",
-    paymentTitle: "بوابة دفع رسوم الإعلان (SAS Ad Payment)",
+    paymentTitle: "بوابة دفع رسوم الإعلان (KurdKod Ad Payment)",
     paymentDesc: "تكلفة تصميم وإنتاج الحملة الإعلانية الكاملة للمنتج هي ٧,٥٠٠ د.ع فقط. يرجى اختيار وسيلة الدفع المفضلة لديك تالياً:",
     payBtnText: "ادفع",
     payingText: "جاري مراجعة الدفع...",
@@ -82,7 +82,7 @@ const AD_TRANSLATIONS = {
     invoiceError: "حدث خطأ أثناء تسجيل الفاتورة. يرجى المحاولة مرة أخرى.",
     btnPublish: "نشر في المتجر",
     btnPublished: "تم النشر",
-    publishedSuccess: "تم نشر المنتج وإعلانه بنجاح في متجر SAS للمشترين!",
+    publishedSuccess: "تم نشر المنتج وإعلانه بنجاح في متجر KurdKod للمشترين!",
     btnDownload: "تحميل",
     btnShare: "مشاركة",
     activeLabel: "الإعلان النشط",
@@ -91,7 +91,7 @@ const AD_TRANSLATIONS = {
   },
   en: {
     headerTitle: "Professional Campaign Ad Maker (Pro Ad Maker)",
-    headerDesc: "Harness AI to create premium, hyper-converting campaigns for TikTok, Instagram, and Facebook at a fraction of agency costs (Only 7,500 IQD). All ads are integrated with the SAS-Platform watermark and a buy link.",
+    headerDesc: "Harness AI to create premium, hyper-converting campaigns for TikTok, Instagram, and Facebook at a fraction of agency costs (Only 7,500 IQD). All ads are integrated with the KurdKod Platform watermark and a buy link.",
     costLabel: "Fee Per Design",
     costVal: "Only 7,500 IQD!",
     labelProduct: "1. Select your target product for the ad campaign:",
@@ -108,7 +108,7 @@ const AD_TRANSLATIONS = {
     archiveTitle: "Purchased Ads Archive",
     mockupTitle: "Mobile Ad Simulator",
     mockupDesc: "No campaign designs generated yet. Choose a product on the left, select your preferred social network and start!",
-    paymentTitle: "SAS Ad Campaign Checkout",
+    paymentTitle: "KurdKod Ad Campaign Checkout",
     paymentDesc: "The production fee for compiling a full premium campaign for your product is only 7,500 IQD. Please select your payment portal below:",
     payBtnText: "Pay",
     payingText: "Verifying mobile wallet...",
@@ -118,7 +118,7 @@ const AD_TRANSLATIONS = {
     invoiceError: "A payment gateway issue occurred. Please try again.",
     btnPublish: "Publish to Store",
     btnPublished: "Published",
-    publishedSuccess: "Successfully published your product and campaign to the public SAS Marketplace!",
+    publishedSuccess: "Successfully published your product and campaign to the public KurdKod Marketplace!",
     btnDownload: "Download",
     btnShare: "Share",
     activeLabel: "Active Ad Campaign",
@@ -286,7 +286,7 @@ export default function AdBuilder({
   };
 
   const handleExportSimulate = (platformName: string) => {
-    alert(lang === "ar" ? `تم تصدير الإعلان بنجاح إلى ${platformName}! تم دمج العلامة المائية لمنصة SAS.` : (lang === "en" ? `Ad exported successfully to ${platformName}! SAS-Platform watermark embedded.` : `هەناردەکردنی ڕیکلامەکە بۆ ${platformName} سەرکەوتوو بوو! بەرهەمەکە بە سەرکەوتوویی بارکرا لەگەڵ لۆگۆی پلاتفۆرمی ساس.`));
+    alert(lang === "ar" ? `تم تصدير الإعلان بنجاح إلى ${platformName}! تم دمج العلامة المائية لمنصة KurdKod.` : (lang === "en" ? `Ad exported successfully to ${platformName}! KurdKod Platform watermark embedded.` : `هەناردەکردنی ڕیکلامەکە بۆ ${platformName} سەرکەوتوو بوو! بەرهەمەکە بە سەرکەوتوویی بارکرا لەگەڵ لۆگۆی پلاتفۆرمی ساس.`));
   };
 
   const handlePublishStore = (ad: GeneratedAd) => {
@@ -508,7 +508,7 @@ export default function AdBuilder({
                     <div className={`bg-slate-950/90 p-3 rounded-2xl border border-slate-800 flex justify-between items-center gap-2 shadow-xl ${isRtl ? "flex-row" : "flex-row-reverse"}`}>
                       <div className={isRtl ? "text-right" : "text-left"}>
                         <div className="text-[9px] text-slate-500 font-bold">{lang === "ar" ? "شراء مباشر" : (lang === "en" ? "Direct Purchase" : "فرۆشتنی ڕاستەوخۆ")}</div>
-                        <div className="text-[11px] text-emerald-400 font-black">{lang === "ar" ? "اشترِ الآن من متجر SAS!" : (lang === "en" ? "Buy now on SAS Store!" : "ئێستا لە کۆگای SAS بکڕە!")}</div>
+                        <div className="text-[11px] text-emerald-400 font-black">{lang === "ar" ? "اشترِ الآن من متجر KurdKod!" : (lang === "en" ? "Buy now on KurdKod Store!" : "ئێستا لە کۆگای KurdKod بکڕە!")}</div>
                       </div>
                       <button className="bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1 active:scale-95 shadow-lg shadow-amber-500/10">
                         <ShoppingBag size={12} />
