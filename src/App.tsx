@@ -1564,12 +1564,13 @@ export default function App() {
               setIsEmailModalOpen(true);
             }}
             title={authUser ? (lang === "en" ? "Account" : "هەژمار") : (lang === "en" ? "Sign in" : "چوونەژوورەوە")}
-            className={`hidden md:flex items-center gap-2.5 bg-slate-900 hover:bg-slate-850 border border-slate-800/60 p-1.5 pl-3.5 rounded-2xl transition cursor-pointer active:scale-95 text-right ${isRtl ? "flex-row" : "flex-row-reverse"}`}
+            aria-label={authUser ? "Open account settings" : "Sign in to SAS-Platform"}
+            className={`flex items-center gap-2 bg-slate-900 hover:bg-slate-850 border border-slate-800/60 p-1.5 sm:pl-3.5 rounded-2xl transition cursor-pointer active:scale-95 text-right ${isRtl ? "flex-row" : "flex-row-reverse"}`}
           >
             <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isOwner ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" : "bg-slate-850 border border-slate-700/60 text-slate-300"}`}>
               {isOwner ? <Shield size={16} /> : <User size={16} />}
             </div>
-            <div className={textAlignClass}>
+            <div className={`hidden sm:block ${textAlignClass}`}>
               <span className="text-xs font-bold text-white block leading-none flex items-center gap-1">
                 {authUser?.email?.split("@")[0] ?? (lang === "en" ? "Guest" : "میوان")}
                 {isOwner && <span className="text-[9px] bg-amber-500 text-slate-950 px-1 py-0.5 rounded font-black uppercase">Owner</span>}
