@@ -1,6 +1,10 @@
 {
-  "name": "SAS-Platform",
-  "description": "پلاتفۆرمی ساس بۆ دروستکردنی ئەپلیکەیشن، ماڵپەڕ، و یاری ٣ ڕەهەندی بەبێ کۆدکردن بە هاوکاری ژیری دەستکرد و سیستەمی بێ وێنەی بەشداری کردن",
-  "requestFramePermissions": ["camera"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "KurdKod Platform",
+  "description": "پلاتفۆرمی KurdKod بۆ دروستکردنی ئەپ، ماڵپەڕ، یاری و بەرهەمی دیجیتاڵی بە هاوکاری ژیری دەستکرد.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
