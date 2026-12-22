@@ -909,12 +909,6 @@ export default function AdminWhatsApp({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {lastVerificationTime && (
-            <div className="flex items-center gap-1 bg-emerald-950/50 border border-emerald-400/30 px-2 py-1 rounded-xl text-[9px] font-bold text-emerald-300 shadow-sm font-mono animate-fade-in">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              <span>{wt.lastScanPrefix} {lastVerificationTime}</span>
-            </div>
-          )}
           <button
             onClick={() => handleToggleScanner(!showScanner)}
             className={`p-1.5 rounded-xl transition-all duration-300 flex items-center gap-1 cursor-pointer text-[10px] font-black shadow-md ${
