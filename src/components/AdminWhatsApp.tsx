@@ -590,9 +590,6 @@ export default function AdminWhatsApp({
   // QR Code Scanner Overlay States
   const [showScanner, setShowScanner] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [lastVerificationTime, setLastVerificationTime] = useState<string | null>(() => {
-    return localStorage.getItem("sas_last_verification_SAS-INV-001");
-  });
   const [scannedId, setScannedId] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scannerFeedback, setScannerFeedback] = useState<string | null>(null);
@@ -636,73 +633,6 @@ export default function AdminWhatsApp({
     URL.revokeObjectURL(url);
   };
 
-  const handleExportPDF = (inv: Invoice) => {
-    const pdfContent = `%PDF-1.4
-%
-1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-2 0 obj
-<< /Type /Pages /Kids [ 3 0 R ] /Count 1 >>
-endobj
-3 0 obj
-<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /MediaBox [ 0 0 595.27 841.89 ] /Contents 4 0 R >>
-endobj
-4 0 obj
-<< /Length 500 >>
-stream
-BT
-/F1 18 Tf
-50 800 Td
-(SAS PLATFORM OFFICIAL TRANSACTION AUDIT RECEIPT) Tj
-/F1 12 Tf
-0 -30 Td
-(Invoice ID: ${inv.id}) Tj
-0 -20 Td
-(Date: ${inv.invoiceDate}) Tj
-0 -20 Td
-(User Account: ${inv.userEmail}) Tj
-0 -20 Td
-(Service Plan: ${inv.planName}) Tj
-0 -20 Td
-(Amount: ${inv.amount.toLocaleString("en-US")} IQD) Tj
-0 -20 Td
-(Payment Method Proxy: ${inv.paymentMethod}) Tj
-0 -20 Td
-(Verification ID: ${inv.transactionId || ""}) Tj
-0 -40 Td
-(STAMP: SAS PLATFORM - CO. - ERBIL HEADQUARTERS) Tj
-0 -20 Td
-(STATUS: VERIFIED & COMPLETED AUDIT) Tj
-0 -30 Td
-(Thank you for choosing SAS No-Code Platform!) Tj
-ET
-endstream
-endobj
-xref
-0 5
-0000000000 65535 f 
-0000000018 00000 n 
-0000000067 00000 n 
-0000000122 00000 n 
-0000000281 00000 n 
-trailer
-<< /Size 5 /Root 1 0 R >>
-startxref
-850
-%%EOF`;
-
-    const blob = new Blob([pdfContent], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `SAS-Audit-Receipt-${inv.id}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   const [printHistories, setPrintHistories] = useState<Record<string, string[]>>(() => {
     const saved = localStorage.getItem("sas_invoice_print_histories");
     if (saved) {
@@ -710,13 +640,8 @@ startxref
         return JSON.parse(saved);
       } catch (e) {}
     }
-    // Static localized mock history for illustration
-    return {
-      "SAS-INV-001": [
-        "٢٠٢٦/٠٧/٠٢، ١٥:٢٢:١٠",
-        "٢٠٢٦/٠٧/٠٢، ١٨:٤٥:٠٥"
-      ]
-    };
+    // No fabricated print history: start empty until real events are recorded.
+    return {};
   });
 
   const registerPrintEvent = (invoiceId: string) => {
@@ -909,7 +834,7 @@ startxref
 
   const handleDecodedText = (text: string) => {
     console.log("Scanned QR Text:", text);
-    const invoiceIdMatch = text.match(/SAS-INV-\d+/i);
+    const invoiceIdMatch = text.match(/(?:SAS-INV-\d+|PAY-[0-9a-f-]+)/i);
     const matchedId = invoiceIdMatch ? invoiceIdMatch[0].toUpperCase() : null;
     
     if (matchedId) {
@@ -920,24 +845,13 @@ startxref
         setScannedId(matchedId);
         setHighlightedInvoiceId(matchedId);
         
-        const isTargetInv = matchedId === "SAS-INV-001";
-        if (isTargetInv) {
-          playVerificationSound();
-          setShowCelebration(true);
-          const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          setLastVerificationTime(nowStr);
-          localStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
-        }
-
         setTimeout(() => {
           const element = document.getElementById(`invoice-card-${matchedId}`);
-          if (element) {
-            element.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
+          if (element) element.scrollIntoView({ behavior: "smooth", block: "center" });
           setShowScanner(false);
           setShowCelebration(false);
           stopCamera();
-        }, isTargetInv ? 3000 : 1500);
+        }, 1500);
       } else {
         const existsInAll = invoices.find(inv => inv.id.toUpperCase() === matchedId);
         if (existsInAll) {
@@ -960,24 +874,13 @@ startxref
           setScannedId(directMatch.id);
           setHighlightedInvoiceId(directMatch.id);
           
-          const isTargetInv = directMatch.id.toUpperCase() === "SAS-INV-001";
-          if (isTargetInv) {
-            playVerificationSound();
-            setShowCelebration(true);
-            const nowStr = new Date().toLocaleTimeString(lang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-            setLastVerificationTime(nowStr);
-            localStorage.setItem("sas_last_verification_SAS-INV-001", nowStr);
-          }
-
           setTimeout(() => {
             const element = document.getElementById(`invoice-card-${directMatch.id}`);
-            if (element) {
-              element.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
+            if (element) element.scrollIntoView({ behavior: "smooth", block: "center" });
             setShowScanner(false);
             setShowCelebration(false);
             stopCamera();
-          }, isTargetInv ? 3000 : 1500);
+          }, 1500);
         } else {
           const statusMsg = lang === "ku" ? `فاتورەی ${directMatch.id} دۆزرایەوە بەڵام باری ئێستای [${directMatch.status}] هەیە.` : (lang === "ar" ? `تم العثور على الفاتورة ${directMatch.id} ولكن حالتها الحالية هي [${directMatch.status}].` : `Invoice ${directMatch.id} found but its current status is [${directMatch.status}].`);
           setScannerFeedback(statusMsg);
@@ -1006,12 +909,6 @@ startxref
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {lastVerificationTime && (
-            <div className="flex items-center gap-1 bg-emerald-950/50 border border-emerald-400/30 px-2 py-1 rounded-xl text-[9px] font-bold text-emerald-300 shadow-sm font-mono animate-fade-in">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              <span>{wt.lastScanPrefix} {lastVerificationTime}</span>
-            </div>
-          )}
           <button
             onClick={() => handleToggleScanner(!showScanner)}
             className={`p-1.5 rounded-xl transition-all duration-300 flex items-center gap-1 cursor-pointer text-[10px] font-black shadow-md ${
@@ -1471,17 +1368,6 @@ startxref
                                         <span>Export CSV</span>
                                         {isRtl && <FileSpreadsheet size={11} className="text-emerald-400" />}
                                       </button>
-                                      <button
-                                        onClick={() => {
-                                          handleExportPDF(inv);
-                                          setActiveDropdownId(null);
-                                        }}
-                                        className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[9px] font-bold text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg transition-all cursor-pointer border-t border-slate-800/40 w-full ${isRtl ? "justify-end animate-fade-in" : "justify-start"}`}
-                                      >
-                                        {!isRtl && <FileDown size={11} className="text-rose-400" />}
-                                        <span>Export PDF</span>
-                                        {isRtl && <FileDown size={11} className="text-rose-400" />}
-                                      </button>
                                     </motion.div>
                                   </>
                                 )}
@@ -1536,42 +1422,6 @@ startxref
                             </button>
                           </div>
                         </div>
-
-                        {/* Print History Audit Log */}
-                        {inv.id === "SAS-INV-001" && (
-                          <div className={`mt-2.5 pt-2.5 border-t border-slate-800/80 space-y-1.5 ${textAlignClass}`}>
-                            <div className={`flex items-center justify-between text-[10px] text-slate-400 font-bold ${isRtl ? "flex-row" : "flex-row-reverse"}`}>
-                              <div className="flex items-center gap-1 text-indigo-400">
-                                <History size={11} className="text-indigo-400" />
-                                <span>{wt.printHistoryTitle}</span>
-                              </div>
-                              <span className="text-slate-400 font-mono text-[9px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
-                                {(printHistories[inv.id] || []).length} {wt.printedTimes}
-                              </span>
-                            </div>
-                            
-                            <div className="max-h-[85px] overflow-y-auto space-y-1 pr-1 custom-scrollbar">
-                              {(!printHistories[inv.id] || printHistories[inv.id].length === 0) ? (
-                                <p className="text-[9px] text-slate-500 leading-normal">{wt.noPrintHistory}</p>
-                              ) : (
-                                <div className="space-y-1">
-                                  {printHistories[inv.id].map((time, tIdx) => (
-                                    <div 
-                                      key={tIdx} 
-                                      className={`flex items-center justify-between text-[9px] bg-slate-950/85 hover:bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800/60 font-mono text-slate-300 transition-colors ${isRtl ? "flex-row" : "flex-row-reverse"}`}
-                                    >
-                                      <div className="flex items-center gap-1.5 text-slate-500">
-                                        <span className="w-1 h-1 rounded-full bg-indigo-500/60 animate-pulse" />
-                                        <span>{wt.printJobLabel} {printHistories[inv.id].length - tIdx}</span>
-                                      </div>
-                                      <span className="text-indigo-300/90">{time}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        )}
 
                         {/* Expandable QR Image */}
                         <AnimatePresence>
@@ -1913,9 +1763,7 @@ startxref
 
                   <div className="space-y-2">
                     <h3 className="text-xl font-black text-white">{wt.officialApprovalTitle}</h3>
-                    <p className="text-slate-300 text-xs max-w-xs leading-relaxed">
-                      {wt.officialApprovalDesc1} <span className="font-mono font-bold text-emerald-400 text-sm">SAS-INV-001</span> {wt.officialApprovalDesc2}
-                    </p>
+                    <p className="text-slate-300 text-xs max-w-xs leading-relaxed">{wt.officialApprovalDesc1} {wt.officialApprovalDesc2}</p>
                     <p className="text-slate-400 text-[10px] max-w-xs">
                       {wt.subscriptionActiveSuccess}
                     </p>

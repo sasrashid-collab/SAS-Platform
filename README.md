@@ -1,199 +1,42 @@
-# 🚀 SAS-tech Platform - سیستەمی سێ زمان و ئەجێنتی ڕێنمایی
+# Shadman AI Platform
 
-## 📖 خصوصیات سەرکی
+**Turn ideas into digital products with AI.**
 
-### ✨ سیستەمی سێ زمان (3-Language System)
+Shadman AI Platform is an evolving AI product-platform project focused on helping people create digital products such as applications, websites and games.
 
-پلاتفۆرمەکە بەپێی کردار پیشتگیری لە **٣ زمان** دەکات:
+## Current project
 
-| زمان | کۆد | چاپمان |
-|------|------|--------|
-| **کوردی** | `ku` | RTL (ڕاست بۆ چپ) |
-| **عەرەبی** | `ar` | RTL (ڕاست بۆ چپ) |
-| **ئینگلیزی** | `en` | LTR (چپ بۆ ڕاست) |
+- Frontend: React, TypeScript and Vite.
+- Server: Node.js with Express.
+- AI integration: Google Gemini SDK is present in the project dependencies.
+- The repository is under active development. Some screens and flows are prototypes and must not be treated as production-ready services.
+- Authentication, user data isolation, billing, payment verification, marketplace transactions and production hosting still require implementation and end-to-end verification.
 
-#### 🔄 بگۆڕنی زمان:
-1. **سەرەتا** - کاتی دووچاویکاری، خوێندەر لە سێ زمان هیلدەبژێرێت
-2. **ڕۆکاری سەرەکی** - پلیت بۆ گۆڕنی زمان لە سەرپەڕدا هەیە
+## Run locally
 
-#### 💾 ساتێندی:
-- زمانی هیلکراو لە localStorage تۆمار دەبێت
-- دوپات دێوچاویکاریدا، زمانی پێشوو بارکراو دەبێت
-
----
-
-### 🤖 سیستەمی ئەجێنتی ڕێنمایی (Help Agent System)
-
-ئەجێنتی زیرەک چالاک کە بتوانێت گێڕان و رێنمایی بدات لە هەموو ڕووی پلاتفۆرمدا:
-
-#### 📚 بابەتەکانی ئەجێنت:
-
-**١. پلانەکان (Plans Explanation)**
-- وێنا کردنی سێ پلانی مختلیف
-- ئامێزگاری ڕێ چاویی هەر پلانێک
-- سنووری توانایی هەر پلانێک
-
-**٢. دروستکردنی بەرهەم (Product Creation)**
-- ڕۆژنامهی قۆل بە قۆل
-- فێری بابەتی پڕۆمپت نیویسین
-- وتاری ئۆتۆماتیکی کۆدی دروستکردن
-
-**٣. فرۆشتن و دابەشکردنی پشک (Sales & Commission)**
-- ڕێنمایی سیستەمی پەرەپێدان
-- فێری دابەشکردنی ٢٥% - ٧٥%
-- فێری سیستەمی کلیلی ئەکتیڤکردن
-
-**٤. سیستەمی بەدیهی (Default Responses)**
-- وتاری دۆستانە جوان
-- ڕێنمایی خۆکارانە گرتنەبەر
-
----
-
-### 🎯 چۆن ئەجێنت کار دەکات
-
-```
-1. خوێنەرە پرسیار دەکات
-   ↓
-2. ئەجێنت پڕۆسێسی پرسیار دەکات
-   ↓
-3. بابەت پەیدا دەکات
-   ↓
-4. وتاری فێرکردنەوە دەدات بە سێ زمان
-```
-
-#### مثالان:
-
-**کوردی:**
-```
-خوێنەر: "وتار بدە پلانەکان"
-ئەجێنت: [وتاری فێرکردنی سێ پلان]
-```
-
-**عەرەبی:**
-```
-المستخدم: "شرح الخطط"
-الوكيل: [شرح مفصل للخطط الثلاث]
-```
-
-**English:**
-```
-User: "Tell me about plans"
-Agent: [Detailed explanation of three plans]
-```
-
----
-
-## 🛠️ ستاپ کردن و رۆژنیگاری
-
-### پێویستی:
-- Node.js v16+
-- npm
-
-### دانانی:
+Requirements: a supported Node.js LTS release and npm.
 
 ```bash
-# چوونەژوری بەڕێوەبەری پڕۆژە
-cd SAS-platform
-
-# دانانی پاکیجەکان
 npm install
-
-# رۆژنی سێرڤەر
-npm start
-
-# بۆ دێویلۆپمنتی بە جێگیری
 npm run dev
 ```
 
-ئینجا بکەوە: `http://localhost:3000`
+Create a production build:
 
----
-
-## 📁 فایلە نزیکی پڕۆژە
-
-```
-SAS-platform/
-├── i18n.json              # وەڕگێڕانەکانی سێ زمان
-├── i18n.js                # مۆدیلی بڕەتاڵیکۆ
-├── agent-system.js        # سیستەمی ئەجێنتی ڕێنمایی
-├── index-multilang.html   # ماڵپەڕی سێ زمان
-├── server.js              # سێرڤەری Express
-├── api.js                 # APIی تێکڕاو
-├── db.js                  # سیستەمی داتابەیس
-├── schema.sql             # نیوێتی داتابەیس
-└── package.json           # بەسترەکان
+```bash
+npm run lint
+npm run build
+npm start
 ```
 
----
+## Development principles
 
-## 🌍 ترجمەکان
+- Preserve the existing project and its working features; do not restart from scratch.
+- Keep secrets on the server and out of browser storage.
+- Do not display simulated payments, fabricated receipts or unverified provider status as real.
+- Verify authentication, authorization, data isolation and payment flows before public launch.
+- Keep the platform multilingual, with strong Kurdish support.
 
-### تێدراوی i18n.json:
+## Status
 
-- **platformName** - ناوی پلاتفۆرم
-- **welcomeAgent** - وتاری بەخێرهاتنی ئەجێنت
-- **agentHints** - نیشی ئەجێنتی
-- **planSimple/Silver/Gold** - ناوی پلانەکان
-- **productCreated** - پەیامی سەرکەوتوویی
-- ... و تێرەی وەرگێڕانەکان
-
----
-
-## 🚀 فیچەری نوێ
-
-### ✅ سەرجەم شتی پیشتگیری کراوە:
-
-1. ✅ **سێ زمان بە وەرگێڕانی تێکڕاوە**
-2. ✅ **ئەجێنتی ڕێنمایی خۆکاری**
-3. ✅ **سیستەمی بەرهەمی No-Code**
-4. ✅ **فرۆشتن و کلیلی ئەکتیڤکردن**
-5. ✅ **داتابەیسی SQLite**
-6. ✅ **APIی تێکڕاو**
-
----
-
-## 📝 نموونەی بەکارهێنانی ئەجێنت
-
-### سیناریۆی یەکەم - بەکارهێنەری نوێ:
-```
-1. بکەوە ماڵپەڕە
-2. زمانت دیار بکە (کوردی/عەرەبی/ئینگلیزی)
-3. بە مەرج رازی بە
-4. بۆ جێبەجێی شتی پەیدا بکە، ئەجێنتی گفتوگۆ بکە
-5پڕسیار بکە: "پلانێک هەڵبژێرە"
-6. ئەجێنت رونکردنەوەت دەداتێ
-```
-
-### سەناریۆی دووەم - بەرهەم دروستکردن:
-```
-1. پڕۆمپتی خۆت بنووسە
-2. لە ئەجێنت پڕسیار بکە: "چۆن بەرهەم دروستبکەم؟"
-3. ئەجێنت قۆل بە قۆل رێنمایی دەکات
-```
-
----
-
-## 🔐 سیستەمی سەتوتریت
-
-- **Plan-based Access Control** - هەر پلان سنووری توانایی جیاجیایی
-- **Activation Keys** - فرۆشتنی بەرهەم بە کلیل هەرەمەکی
-- **Platform Commission** - %25 لە هەموو فرۆشتن
-
----
-
-## 📞 پاسپۆڕتان
-
-تکایە بتوانێتتان:
-- بۆ خاوەن پلاتفۆرم: +9647504909260 (WhatsApp)
-- ڕێپۆرتی کێشەکان : ئۆپن Issue
-- پێشنیار: Discussion
-
----
-
-**🎉 سوپاس بۆ گرتنی بەش لە SAS-tech Platform!**
-
----
-
-*Platform Version: 1.0.0*  
-*Languages: Kurdish | Arabic | English*  
-*Built with ❤️ for the Kurdish market*
+This is a development project. A public beta will be announced only after the core security, backend and deployment checks pass.
